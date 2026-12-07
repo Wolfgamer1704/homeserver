@@ -14,11 +14,17 @@ DB_NAME = "homeserver_dev_login"
 
 app = flask.Flask(__name__)
 CORS(app, origins=["http://127.0.0.1:5500"])
+app.secret_key = os.environ["LOGIN_SECRET_KEY"]
 
 def get_url() -> str:
     """Baut die Verbindungs-URL für PostgreSQL zusammen."""
     password = quote(DB_PASSWORD, safe="")
     return f"postgresql://{DB_USER}:{password}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+
+
+@app.get("/")
+def login_site():
+    return flask.send_from_directory(r"C:\Users\FTester\Documents\GitHub\homeserver\html", "login.html")
 
 @app.post("/api/login")
 def login():
@@ -34,14 +40,39 @@ def login():
     
     if(len(userdata_raw) == 0):
         print(list(userdata_raw))
-        return flask.jsonify(success=True), 200
+        return flask.jsonify(error="Falsche Login daten"), 401
 
     for username, passwort in userdata_raw:
         if username == profile_name and passwort == password:
+            flask.session.clear()
+            flask.session["username"] = username
             return flask.jsonify(success=True), 200
-    return flask.jsonify(error="Falsche Login daten"), 404
+    return flask.jsonify(error="Falsche Login daten"), 401
+
+
+@app.post("/api/confirm_login")
+def confirm_login():
+    if inter_login_confirm():
+       return flask.jsonify(succsses=True), 200
+    print(flask.session["username"])
+    return flask.jsonify(error="Falsche Login Daten"), 401
+
+def inter_login_confirm():
+    if "username" in flask.session:
+        return True
+    return False
+
+@app.get("/home")
+def home():
+    if inter_login_confirm():
+        return flask.send_from_directory(r"C:\Users\FTester\Documents\GitHub\homeserver\html", "home.html")
+    else:
+        return flask.jsonify(error="Etwas ist beim laden von Home schiefgelaufen"), 401
+
+def hash():
+    pass
         
     
 
 if __name__ == "__main__":
-    app.run(port=5500)
+    app.run(port=5000)

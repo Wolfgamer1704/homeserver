@@ -10,8 +10,29 @@
     <div id="plogin_div">
         <input type="text" id="login_username" placeholder="Benutzername">
         <input type="password" id="login_password" placeholder="Passwort">
+        <button id="login_button">Login</button>
     </div>
 
-    <script></script>
+    <script>
+
+        document.getElementById("login_button").addEventListener("click", login);
+
+        async function login() {
+            const input_username = document.getElementById("login_username").value;
+            const input_password = document.getElementById("login_password").value;
+            const response = await fetch("http://127.0.0.1:5000/api/login", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({"profilename": input_username, "password": input_password})
+            }) 
+            if(response.ok){
+                window.location.href = "/api/home";
+                console.log("Accses granted")
+            }else{
+                console.log("Accsess denied")
+            }
+        }
+
+    </script>
 </body>
 </html>

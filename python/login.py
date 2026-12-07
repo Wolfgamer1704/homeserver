@@ -3,7 +3,6 @@ from urllib.parse import quote
 from dotenv import load_dotenv
 import psycopg
 import flask
-from flask_cors import CORS
 
 load_dotenv()
 DB_USER = "homeserver_login_user"
@@ -13,7 +12,6 @@ DB_PORT = 5432
 DB_NAME = "homeserver_dev_login"
 
 app = flask.Flask(__name__)
-CORS(app, origins=["http://127.0.0.1:5500"])
 app.secret_key = os.environ["LOGIN_SECRET_KEY"]
 
 def get_url() -> str:

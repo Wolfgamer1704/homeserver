@@ -26,7 +26,7 @@
                 body: JSON.stringify({"profilename": input_username, "password": input_password})
             }) 
             if(response.ok){
-                window.location.href = "/api/home";
+                window.location.href = "/home";
                 console.log("Accses granted")
             }else{
                 console.log("Accsess denied")

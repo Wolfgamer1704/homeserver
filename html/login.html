@@ -8,14 +8,25 @@
 <body>
     
     <div id="plogin_div">
-        <input type="text" id="login_username" placeholder="Benutzername">
-        <input type="password" id="login_password" placeholder="Passwort">
-        <button id="login_button">Login</button>
+        <input type="text" id="login_username" name="profilename" placeholder="Benutzername">
+        <input type="password" id="login_password" name="password" placeholder="Passwort">
+        <button id="login_button" type="submit">Login</button>
+
     </div>
 
     <script>
 
         document.getElementById("login_button").addEventListener("click", login);
+        document.getElementById("login_username").addEventListener("keydown", (e) => {
+            if(e.key == "Enter"){
+                login()
+            }
+        });
+        document.getElementById("login_password").addEventListener("keydown", (e) => {
+            if(e.key == "Enter"){
+                login()
+            }
+        });
 
         async function login() {
             const input_username = document.getElementById("login_username").value;

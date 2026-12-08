@@ -3,6 +3,7 @@ from urllib.parse import quote
 from dotenv import load_dotenv
 import psycopg
 import flask
+import secrets
 
 load_dotenv()
 DB_USER = "homeserver_login_user"
@@ -12,7 +13,8 @@ DB_PORT = 5432
 DB_NAME = "homeserver_dev_login"
 
 app = flask.Flask(__name__)
-app.secret_key = os.environ["LOGIN_SECRET_KEY"]
+app.secret_key = secrets.token_hex(32)
+# app.secret_key = os.environ["LOGIN_SECRET_KEY"]
 
 def get_url() -> str:
     """Baut die Verbindungs-URL für PostgreSQL zusammen."""
@@ -38,13 +40,15 @@ def login():
     
     if(len(userdata_raw) == 0):
         print(list(userdata_raw))
-        return flask.jsonify(error="Falsche Login daten"), 401
+        print(userdata_raw)
+        return flask.jsonify(error="Login Daten nicht gefunden"), 401
 
     for username, passwort in userdata_raw:
         if username == profile_name and passwort == password:
             flask.session.clear()
             flask.session["username"] = username
             return flask.jsonify(success=True), 200
+    print(userdata_raw)
     return flask.jsonify(error="Falsche Login daten"), 401
 
 

@@ -64,7 +64,11 @@ def home():
         return flask.redirect("/")
     return flask.send_from_directory(HTML_DIR, "home.html")
 
-        
+@app.get("/css/<path:filename>")
+def css_files(filename: str):
+    return flask.send_from_directory(
+        r"C:\Users\FTester\Documents\GitHub\homeserver\html\css", filename
+    )
     
 
 if __name__ == "__main__":

@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Homeserver</title>
+    <link rel="stylesheet" href="./css/login.css">
 </head>
 <body>
- <form id="login_form">
-    <input type="text" id="login_username" placeholder="Benutzername" required>
-    <input type="password" id="login_password" placeholder="Passwort" required>
+ <form id="login_form" class="zenter_fixed">
+    <input class="zenter_relative" type="text" id="login_username" placeholder="Benutzername" required>
+    <input class="zenter_relative" type="password" id="login_password" placeholder="Passwort" required>
     <button type="submit">Login</button>
 </form>
 <p id="message"></p>

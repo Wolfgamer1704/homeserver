@@ -4,12 +4,80 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
+
+    <style>
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
+    </style>
 </head>
 <body>
-    
+
+    <!-- Templates -->
+    <dialog id="templateProfileSettings">
+        <input type="text" id="profileFirstName">
+        <input type="text" id="profileLastName">
+        <input type="text" id="profileName">
+        <button id="profilePasswordChange">Passwort Ändern</button>
+        <button id="profileClose">Schließen</button>
+    </dialog>
+
+    <dialog id="templateChangePassword">
+        <input type="password" id="changePasswordCurrent">
+        <input type="password" id="changePasswordNew">
+        <input type="password" id="changePasswordConfirm">
+        <button id="changePasswordSave">Speichern</button>
+        <button id="changePasswordCancel">Exit</button>
+    </dialog>
+
+    <div id="topPanel">
+        <button id="profile_settings">Einstellungen</button>
+    </div>
 
     <script>
-        
+        const buttons = {
+            profileSettings: document.getElementById("profile_settings"),
+            profilePasswordChange: document.getElementById("profilePasswordChange"),
+            profileClose: document.getElementById("profileClose"),
+            changePasswordCancel: document.getElementById("changePasswordCancel"),
+        }
+
+        const templates = {
+            profileSettings: document.getElementById("templateProfileSettings"),
+            changePassword: document.getElementById("templateChangePassword"),
+        }
+
+        buttons.profileSettings.addEventListener("click", showProfileSettings)
+        buttons.profilePasswordChange.addEventListener("click", () => templates.changePassword.showModal())
+        buttons.profileClose.addEventListener("click", () => templates.profileSettings.close())
+        buttons.changePasswordCancel.addEventListener("click", () => templates.changePassword.close())
+
+        async function getProfileSettings() {
+            const response = await fetch("/api/profile_settings");
+            if(!response.ok){
+                console.log(await response.json())
+                return null;
+            }
+            const data = await response.json()
+            return data
+        }
+
+        async function showProfileSettings() {
+            const data = await getProfileSettings();
+            if(data == null)return;
+            const profile_settings = {
+                dialog: templates.profileSettings,
+                firstName: templates.profileSettings.querySelector("#profileFirstName"),
+                lastName: templates.profileSettings.querySelector("#profileLastName"),
+                profilename: templates.profileSettings.querySelector("#profileName")
+            }
+
+            profile_settings.firstName.value = data.vorname
+            profile_settings.lastName.value = data.nachname
+            profile_settings.profilename.value = data.profilename
+            if(!profile_settings.dialog.open) profile_settings.dialog.showModal()
+        }
+
     </script>
 </body>
 </html>

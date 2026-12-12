@@ -1,4 +1,9 @@
-homeserver {
+{
+    # Greift, wenn jemand den Server über die IP statt über einen Namen aufruft
+    default_sni homeserver
+}
+
+homeserver, homeserverzehnpfennig {
     tls internal
-    reverse_proxy 127.0.0.1:5000
+    reverse_proxy app:5000
 }

@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: homeserver-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: homeserver_login_user
+      POSTGRES_PASSWORD: ${homeserver_login_password:?Bitte homeserver_login_password in .env setzen}
+      POSTGRES_DB: homeserver_dev_login
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homeserver_login_user -d homeserver_dev_login"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: homeserver-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      homeserver_login_password: ${homeserver_login_password}
+      SECRET_KEY: ${SECRET_KEY:-}
+
+  caddy:
+    image: caddy:2
+    container_name: homeserver-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

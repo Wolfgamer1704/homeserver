@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Login-Seite: schickt Benutzername und Passwort an python/login.py -->
 <html lang="de">
 <head>
     <meta charset="UTF-8">
@@ -17,7 +18,9 @@
 <script>
     document.getElementById("login_form").addEventListener("submit", login);
 
+    // Schickt die Login-Daten ab und öffnet bei Erfolg die Home-Seite
     async function login(event) {
+        // Verhindert, dass der Browser die Seite neu lädt
         event.preventDefault();
         const response = await fetch("/api/login", {
             method: "POST",

@@ -1,3 +1,5 @@
+// Einstellungen für VS Code in diesem Projekt
 {
+    // Das Terminal in VS Code lädt die .env automatisch
     "python.terminal.useEnvFile": true
 }

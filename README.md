@@ -1,3 +1,4 @@
+<!-- Anleitung zur Installation -->
 # homeserver
 
 ## Install
@@ -11,6 +12,7 @@ charset-normalizer   3.5.3
 click                8.5.1
 Deprecated           3.0.1
 Flask                3.1.3
+flask-cors           6.0.5
 Flask-Limiter        4.1.1
 idna                 3.21
 itsdangerous         2.2.0
@@ -19,7 +21,6 @@ limits               5.8.0
 MarkupSafe           3.0.4
 ordered-set          4.1.0
 packaging            26.4
-panda                0.3.1
 pip                  26.2.2
 psycopg              3.3.9
 psycopg-binary       3.3.9

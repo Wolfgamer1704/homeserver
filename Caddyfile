@@ -1,9 +1,14 @@
+# Caddy nimmt die HTTPS-Anfragen an und leitet sie an die App weiter.
+
 {
     # Greift, wenn jemand den Server über die IP statt über einen Namen aufruft
     default_sni homeserver
 }
 
+# Namen, unter denen der Server erreichbar ist
 homeserver, homeserverzehnpfennig, localhost {
+    # Selbst ausgestelltes Zertifikat, deshalb warnt der Browser
     tls internal
-    reverse_proxy app:5000
+    # In Docker heißt die App "app"; start.bat setzt APP_HOST auf den eigenen Rechner
+    reverse_proxy {$APP_HOST:app}:5000
 }

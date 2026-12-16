@@ -1,4 +1,6 @@
+# Startet alle Dienste des Homeservers: docker compose up -d --build
 services:
+  # PostgreSQL-Datenbank mit den Benutzern
   db:
     image: postgres:16-alpine
     container_name: homeserver-db
@@ -8,14 +10,18 @@ services:
       POSTGRES_PASSWORD: ${homeserver_login_password:?Bitte homeserver_login_password in .env setzen}
       POSTGRES_DB: homeserver_dev_login
     volumes:
+      # Daten bleiben beim Neustart erhalten
       - pgdata:/var/lib/postgresql/data
+      # Legt beim ersten Start die Tabellen an
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    # Die App startet erst, wenn die Datenbank bereit ist
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U homeserver_login_user -d homeserver_dev_login"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  # Die Web-App, gebaut mit dem Dockerfile
   app:
     build: .
     container_name: homeserver-app
@@ -28,6 +34,7 @@ services:
       homeserver_login_password: ${homeserver_login_password}
       SECRET_KEY: ${SECRET_KEY:-}
 
+  # Webserver für HTTPS, als einziger Dienst von außen erreichbar
   caddy:
     image: caddy:2
     container_name: homeserver-caddy
@@ -42,6 +49,7 @@ services:
       - caddy_data:/data
       - caddy_config:/config
 
+# Dauerhafte Speicher von Docker
 volumes:
   pgdata:
   caddy_data:

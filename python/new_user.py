@@ -1,6 +1,6 @@
 """Legt einen neuen Benutzer in der Tabelle users an.
 
-Aufruf im Container: python -m python.neuer_user
+Aufruf im Container: python -m python.new_user
 """
 import getpass
 import sys
@@ -11,6 +11,7 @@ from psycopg.errors import UniqueViolation
 
 from python import util
 
+# Kuerzere Passwoerter werden abgelehnt
 MIN_PASSWORT_LAENGE = 8
 
 
@@ -36,11 +37,13 @@ def frage_passwort() -> str:
 
 
 def main() -> None:
+    """Fragt alle Daten ab und speichert den neuen Benutzer."""
     profilename = frage("Benutzername: ")
     vorname = frage("Vorname: ")
     nachname = frage("Nachname: ")
     passwort = frage_passwort()
 
+    # Nur der Hash kommt in die Datenbank, nie das Passwort selbst
     passwort_hash = PasswordHasher().hash(passwort)
     try:
         with psycopg.connect(util.get_url()) as connection:
@@ -49,6 +52,7 @@ def main() -> None:
                 "VALUES (%s, %s, %s, %s)",
                 (profilename, passwort_hash, vorname, nachname),
             )
+    # Der Benutzername muss eindeutig sein (UNIQUE in init.sql)
     except UniqueViolation:
         print(f"Den Benutzer '{profilename}' gibt es schon.")
         sys.exit(1)

@@ -1,4 +1,8 @@
+"""Hauptdatei der Web-App: Login, Seitenauslieferung und Profildaten.
 
+Wird im Container von waitress gestartet (siehe Dockerfile), lokal mit
+"python -m python.login".
+"""
 import psycopg
 import flask
 import os
@@ -8,16 +12,23 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from pathlib import Path
 from python import util
+from python.home import home_routes
 
 
 app = flask.Flask(__name__)
+# Signiert die Session-Cookies; ohne SECRET_KEY sind nach einem Neustart alle abgemeldet
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+# Cookie nur über HTTPS senden
 app.config["SESSION_COOKIE_SECURE"] = True
 HTML_DIR = Path(__file__).resolve().parent.parent / "html"
 hasher = PasswordHasher()
 
+# Routen aus home.py einbinden (Passwort ändern)
+app.register_blueprint(home_routes)
+
 @app.post("/api/login")
 def login():
+    """Prüft Benutzername und Passwort und startet die Session."""
     data: dict[str, Any] = flask.request.get_json(silent=True) or {}
     profile_name = data.get("profilename")
     password = data.get("password")
@@ -26,6 +37,7 @@ def login():
     if not isinstance(profile_name, str) or not isinstance(password, str):
         return failed
 
+    # Gespeicherten Passwort-Hash des Benutzers holen
     with psycopg.connect(util.get_url()) as connection:
         row = connection.execute(
             "SELECT passwort FROM users WHERE profilename = %s", (profile_name,)
@@ -39,28 +51,33 @@ def login():
     except (VerifyMismatchError, InvalidHashError):
         return failed
 
+    # Alte Session verwerfen und den Benutzer neu anmelden
     flask.session.clear()
     flask.session["username"] = profile_name
     return flask.jsonify(success=True), 200
 
 @app.get("/")
 def login_site():
+    """Liefert die Login-Seite aus."""
     return flask.send_from_directory(HTML_DIR, "login.html")
 
 @app.get("/home")
 def home():
+    """Liefert die Home-Seite aus, ohne Login geht es zurück zur Login-Seite."""
     if "username" not in flask.session:
         return flask.redirect("/")
     return flask.send_from_directory(HTML_DIR, "home.html")
 
 @app.get("/css/<path:filename>")
 def css_files(filename: str):
+    """Liefert die CSS-Dateien aus html/css aus."""
     return flask.send_from_directory(HTML_DIR / "css", filename)
 
 
 
 @app.get("/api/profile_settings")
 def get_profile_settings():
+    """Gibt Vorname, Nachname und Profilname des angemeldeten Benutzers zurück."""
     if "username" not in flask.session:
         return flask.jsonify(error="Nicht angemeldet"), 401
     with psycopg.connect(util.get_url()) as connection:
@@ -73,5 +90,6 @@ def get_profile_settings():
     firstname, secondname, profilename = row
     return flask.jsonify(vorname=firstname, nachname=secondname, profilename=profilename)
 
+# Nur beim direkten Start ohne Docker
 if __name__ == "__main__":
     app.run(port=5000)

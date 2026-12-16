@@ -1,2 +1,7 @@
+# Dateien, die nicht ins Git-Repository gehören
+# Virtuelle Python-Umgebung
 .venv/
+# Geheime Zugangsdaten
 .env
+# Von Python erzeugte Dateien
+__pycache__/

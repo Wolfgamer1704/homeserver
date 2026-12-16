@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- Home-Seite nach dem Login: Profil anzeigen und Passwort ändern -->
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
 
     <style>
+        /* Hintergrund abdunkeln, solange ein Dialog offen ist */
         dialog::backdrop {
             background: rgba(0, 0, 0, 0.5);
         }
@@ -13,7 +15,7 @@
 </head>
 <body>
 
-    <!-- Templates -->
+    <!-- Dialog: Profildaten -->
     <dialog id="templateProfileSettings">
         <input type="text" id="profileFirstName">
         <input type="text" id="profileLastName">
@@ -22,6 +24,7 @@
         <button id="profileClose">Schließen</button>
     </dialog>
 
+    <!-- Dialog: Passwort ändern -->
     <dialog id="templateChangePassword">
         <input type="password" id="changePasswordCurrent" placeholder="Aktuelles Passwort">
         <input type="password" id="changePasswordNew" placeholder="Neues Passwort">
@@ -30,11 +33,13 @@
         <button id="changePasswordCancel">Exit</button>
     </dialog>
 
+    <!-- Leiste oben mit den Einstellungen -->
     <div id="topPanel">
         <button id="profile_settings">Einstellungen</button>
     </div>
 
     <script>
+        // Buttons der Seite und des Profil-Dialogs
         const buttons = {
             profileSettings: document.getElementById("profile_settings"),
             profilePasswordChange: document.getElementById("profilePasswordChange"),
@@ -42,10 +47,12 @@
             changePasswordCancel: document.getElementById("changePasswordCancel"),
         }
 
+        // Dialoge, die geöffnet werden können
         const templates = {
             profileSettings: document.getElementById("templateProfileSettings"),
         }
 
+        // Alle Elemente des Passwort-Dialogs
         const changePasswordHandeler = {
             template: document.getElementById("templateChangePassword"),
             current: document.getElementById("changePasswordCurrent"),
@@ -55,11 +62,13 @@
             cancel: document.getElementById("changePasswordCancel")
         }
 
+        // Klicks mit den passenden Aktionen verbinden
         buttons.profileSettings.addEventListener("click", showProfileSettings)
         buttons.profilePasswordChange.addEventListener("click", () => changePasswordHandeler.template.showModal())
         buttons.profileClose.addEventListener("click", () => templates.profileSettings.close())
         changePasswordHandeler.cancel.addEventListener("click", () => changePasswordHandeler.template.close())
 
+        // Holt die Profildaten vom Server, bei einem Fehler null
         async function getProfileSettings() {
             const response = await fetch("/api/profile_settings");
             if(!response.ok){
@@ -70,6 +79,7 @@
             return data
         }
 
+        // Füllt den Profil-Dialog mit den Daten und öffnet ihn
         async function showProfileSettings() {
             const data = await getProfileSettings();
             if(data == null)return;
@@ -87,10 +97,11 @@
         }
 
 
+        // Prüft die Eingaben und schickt das neue Passwort an python/home.py
         changePasswordHandeler.save.addEventListener("click", async (e) => {
             e.preventDefault()
             if(changePasswordHandeler.current.value == "" || changePasswordHandeler.new.value == "" || changePasswordHandeler.new.value != changePasswordHandeler.repeat.value){
-                alert("Ungültige eingabe first guard")
+                alert("Ungültige Eingabe")
                 return;
             }
             const response = await fetch("/api/change_password", {

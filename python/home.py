@@ -1,51 +1,66 @@
-from pathlib import Path
+"""Funktionen der Home-Seite (nach dem Login).
+
+Enthält die Schnittstelle zum Ändern des Passworts. Die Routen werden als
+Blueprint gesammelt und in login.py in die eigentliche App eingebunden.
+"""
+from typing import Any
+
 import flask
-import secrets
+import psycopg
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
-import psycopg
+
 from python import util
 
 
-app = flask.Flask(__name__)
-app.secret_key = secrets.token_hex(32)
-app.config["SESSION_COOKIE_SECURE"] = True
-HTML_DIR = Path(__file__).resolve().parent.parent / "html"
+# Sammelt die Routen dieser Datei; login.py registriert sie in der App
+home_routes = flask.Blueprint("home_routes", __name__)
+hasher = PasswordHasher()
 
-# @app.post("/api/setup_home")
+# @home_routes.post("/api/setup_home")
 # def setup_home():
 #     data: dict[str, Any] = flask.request.get_json(silent=True) or {}
-    
-@app.post("/api/change_password")
+
+
+@home_routes.post("/api/change_password")
 def change_password():
-    data: dict[str, Any] = flask.request.get_json(silent=True) or {} #type: ignore
-    password: str = data.get("password") #type: ignore
-    new_password: str = data.get("new")#type: ignore
-    repeat_password: str = data.get("repeat")#type: ignore
+    """Ändert das Passwort des angemeldeten Benutzers."""
+    username = flask.session.get("username")
+    if username is None:
+        return flask.jsonify(error="Nicht angemeldet"), 401
+
+    # Die Feldnamen müssen zu denen in home.html passen
+    data: dict[str, Any] = flask.request.get_json(silent=True) or {}
+    password = data.get("password")
+    new_password = data.get("new_password")
+    repeat_password = data.get("repeat_password")
     failed = flask.jsonify(error="Falsche Login-Daten"), 401
 
-    hasher = PasswordHasher()
-    print(flask.session["username"])
-
-    if not isinstance(flask.session["username"], str) or not isinstance(password, str) or not isinstance(new_password, str) or not isinstance(repeat_password, str):#type: ignore
+    if not isinstance(password, str) or not isinstance(new_password, str) or not isinstance(repeat_password, str):
         return failed
+
+    # Neues Passwort darf nicht leer sein und muss zweimal gleich eingegeben werden
+    if not new_password or new_password != repeat_password:
+        return failed
+
     with psycopg.connect(util.get_url()) as connection:
         row = connection.execute(
-            "SELECT passwort FROM users WHERE profilename = %s", (flask.session["username"],)
+            "SELECT passwort FROM users WHERE profilename = %s", (username,)
         ).fetchone()
 
-    if row is None:
-        return failed
+        if row is None:
+            return failed
 
-    try:
-        hasher.verify(row[0], password)
-        hasher.verify(new_password, repeat_password)
-    except (VerifyMismatchError, InvalidHashError):
-        return failed
+        # Aktuelles Passwort gegen den gespeicherten Hash prüfen
+        try:
+            hasher.verify(row[0], password)
+        except (VerifyMismatchError, InvalidHashError):
+            return failed
 
-    with psycopg.connect(util.get_url()) as conn:
-        change = conn.execute(
-            "UPDATE users WHERE profilename = %s AND password = %s SET password = %s", (flask.session["username"], hasher.hash(password), hasher.hash(new_password))
+        # Nur der Hash wird gespeichert, nie das Passwort selbst
+        connection.execute(
+            "UPDATE users SET passwort = %s WHERE profilename = %s",
+            (hasher.hash(new_password), username),
         )
 
-    return flask.jsonify(change.statusmessage, succsses=True)
+    return flask.jsonify(success=True), 200

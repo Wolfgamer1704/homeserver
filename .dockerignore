@@ -1,3 +1,4 @@
+# Dateien, die nicht ins Docker-Image gehören
 .venv/
 .git/
 .vscode/

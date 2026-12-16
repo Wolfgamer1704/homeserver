@@ -29,6 +29,7 @@
         });
 
         if (response.ok) {
+            localStorage.setItem("user", document.getElementById("login_username").value)
             window.location.href = "/home";
         } else {
             document.getElementById("message").textContent = "Login fehlgeschlagen";

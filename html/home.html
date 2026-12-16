@@ -23,9 +23,9 @@
     </dialog>
 
     <dialog id="templateChangePassword">
-        <input type="password" id="changePasswordCurrent">
-        <input type="password" id="changePasswordNew">
-        <input type="password" id="changePasswordConfirm">
+        <input type="password" id="changePasswordCurrent" placeholder="Aktuelles Passwort">
+        <input type="password" id="changePasswordNew" placeholder="Neues Passwort">
+        <input type="password" id="changePasswordConfirm" placeholder="Nochmal neues Passwort">
         <button id="changePasswordSave">Speichern</button>
         <button id="changePasswordCancel">Exit</button>
     </dialog>
@@ -44,13 +44,21 @@
 
         const templates = {
             profileSettings: document.getElementById("templateProfileSettings"),
-            changePassword: document.getElementById("templateChangePassword"),
+        }
+
+        const changePasswordHandeler = {
+            template: document.getElementById("templateChangePassword"),
+            current: document.getElementById("changePasswordCurrent"),
+            new: document.getElementById("changePasswordNew"),
+            repeat: document.getElementById("changePasswordConfirm"),
+            save: document.getElementById("changePasswordSave"),
+            cancel: document.getElementById("changePasswordCancel")
         }
 
         buttons.profileSettings.addEventListener("click", showProfileSettings)
-        buttons.profilePasswordChange.addEventListener("click", () => templates.changePassword.showModal())
+        buttons.profilePasswordChange.addEventListener("click", () => changePasswordHandeler.template.showModal())
         buttons.profileClose.addEventListener("click", () => templates.profileSettings.close())
-        buttons.changePasswordCancel.addEventListener("click", () => templates.changePassword.close())
+        changePasswordHandeler.cancel.addEventListener("click", () => changePasswordHandeler.template.close())
 
         async function getProfileSettings() {
             const response = await fetch("/api/profile_settings");
@@ -77,6 +85,33 @@
             profile_settings.profilename.value = data.profilename
             if(!profile_settings.dialog.open) profile_settings.dialog.showModal()
         }
+
+
+        changePasswordHandeler.save.addEventListener("click", async (e) => {
+            if(changePasswordHandeler.current.value == "" || changePasswordHandeler.new.value == "" || changePasswordHandeler.new.value != changePasswordHandeler.repeat){
+                alert("Ungültige eingabe")
+                return;
+            }
+            const response = await fetch("/api/change_password", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    password: changePasswordHandeler.current.value,
+                    new_password: changePasswordHandeler.new.value,
+                    repeat_password: changePasswordHandeler.repeat.value
+
+                })
+            });
+
+            if(!response.ok){
+                console.error(response.status)
+                alert("Ungültige Eingabe")
+                return;
+            }else{
+                alert("Passwort wurde geändert")
+            }
+
+        })
 
     </script>
 </body>

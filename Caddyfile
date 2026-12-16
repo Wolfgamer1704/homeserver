@@ -3,7 +3,7 @@
     default_sni homeserver
 }
 
-homeserver, homeserverzehnpfennig {
+homeserver, homeserverzehnpfennig, localhost {
     tls internal
     reverse_proxy app:5000
 }

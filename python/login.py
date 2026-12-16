@@ -1,6 +1,7 @@
 
 import psycopg
 import flask
+import os
 import secrets
 from typing import Any
 from argon2 import PasswordHasher
@@ -10,7 +11,7 @@ from python import util
 
 
 app = flask.Flask(__name__)
-app.secret_key = secrets.token_hex(32)
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["SESSION_COOKIE_SECURE"] = True
 HTML_DIR = Path(__file__).resolve().parent.parent / "html"
 hasher = PasswordHasher()
@@ -54,9 +55,7 @@ def home():
 
 @app.get("/css/<path:filename>")
 def css_files(filename: str):
-    return flask.send_from_directory(
-        r"C:\Users\FTester\Documents\GitHub\homeserver\html\css", filename
-    )
+    return flask.send_from_directory(HTML_DIR / "css", filename)
 
 
 

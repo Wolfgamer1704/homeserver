@@ -25,10 +25,10 @@ def change_password():
     failed = flask.jsonify(error="Falsche Login-Daten"), 401
 
     hasher = PasswordHasher()
+    print(flask.session["username"])
 
     if not isinstance(flask.session["username"], str) or not isinstance(password, str) or not isinstance(new_password, str) or not isinstance(repeat_password, str):#type: ignore
         return failed
-    
     with psycopg.connect(util.get_url()) as connection:
         row = connection.execute(
             "SELECT passwort FROM users WHERE profilename = %s", (flask.session["username"],)

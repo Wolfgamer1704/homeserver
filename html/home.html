@@ -88,8 +88,9 @@
 
 
         changePasswordHandeler.save.addEventListener("click", async (e) => {
-            if(changePasswordHandeler.current.value == "" || changePasswordHandeler.new.value == "" || changePasswordHandeler.new.value != changePasswordHandeler.repeat){
-                alert("Ungültige eingabe")
+            e.preventDefault()
+            if(changePasswordHandeler.current.value == "" || changePasswordHandeler.new.value == "" || changePasswordHandeler.new.value != changePasswordHandeler.repeat.value){
+                alert("Ungültige eingabe first guard")
                 return;
             }
             const response = await fetch("/api/change_password", {
@@ -104,6 +105,7 @@
             });
 
             if(!response.ok){
+                console.error("Response war nicht ok: " + response.statusText)
                 console.error(response.status)
                 alert("Ungültige Eingabe")
                 return;

@@ -13,18 +13,28 @@ from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from pathlib import Path
 from python import util
 from python.home import home_routes
+from python.links import links_routes
+from python.messenger import messenger_routes
+from python import config
 
 
 app = flask.Flask(__name__)
 # Signiert die Session-Cookies; ohne SECRET_KEY sind nach einem Neustart alle abgemeldet
-app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.secret_key = os.environ.get("SECRET_KEY") or os.environ.get("LOGIN_SECRET_KEY") or secrets.token_hex(32)
 # Cookie nur über HTTPS senden
 app.config["SESSION_COOKIE_SECURE"] = True
+# Cookie wird bei Anfragen von fremden Seiten nicht mitgeschickt (Schutz vor CSRF)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# Größte erlaubte Anfrage: ein Chat darf höchstens 100 MB groß sein, plus etwas Platz für Formulardaten
+app.config["MAX_CONTENT_LENGTH"] = config.DEFAULT_LIMITS.max_bytes + config.MEBIBYTE
 HTML_DIR = Path(__file__).resolve().parent.parent / "html"
 hasher = PasswordHasher()
 
 # Routen aus home.py einbinden (Passwort ändern)
 app.register_blueprint(home_routes)
+# Routen des Messengers und der Icon-Links
+app.register_blueprint(messenger_routes)
+app.register_blueprint(links_routes)
 
 @app.post("/api/login")
 def login():
@@ -72,6 +82,15 @@ def home():
 def css_files(filename: str):
     """Liefert die CSS-Dateien aus html/css aus."""
     return flask.send_from_directory(HTML_DIR / "css", filename)
+
+@app.get("/js/<path:filename>")
+def js_files(filename: str):
+    """Liefert die aus TypeScript kompilierten JavaScript-Dateien aus html/js aus.
+
+    Der Dateityp wird fest gesetzt: Auf manchen Windows-Rechnern steht .js in der Registry als
+    text/plain, und der Browser fuehrt Module-Skripte mit diesem Typ stillschweigend nicht aus.
+    """
+    return flask.send_from_directory(HTML_DIR / "js", filename, mimetype="text/javascript")
 
 
 

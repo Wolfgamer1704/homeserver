@@ -15,29 +15,7 @@
 </form>
 <p id="message"></p>
 
-<script>
-    document.getElementById("login_form").addEventListener("submit", login);
-
-    // Schickt die Login-Daten ab und öffnet bei Erfolg die Home-Seite
-    async function login(event) {
-        // Verhindert, dass der Browser die Seite neu lädt
-        event.preventDefault();
-        const response = await fetch("/api/login", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                profilename: document.getElementById("login_username").value,
-                password: document.getElementById("login_password").value
-            })
-        });
-
-        if (response.ok) {
-            localStorage.setItem("user", document.getElementById("login_username").value)
-            window.location.href = "/home";
-        } else {
-            document.getElementById("message").textContent = "Login fehlgeschlagen";
-        }
-    }
-</script>
+<!-- Kompiliert aus typescript/src/login.ts -->
+<script type="module" src="/js/login.js"></script>
 </body>
 </html>

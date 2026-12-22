@@ -1,0 +1,14 @@
+{
+  "name": "homeserver-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "TypeScript-Frontend des Homeservers, wird nach ../html/js kompiliert",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  // Kompiliert src/*.ts nach ../html/js (wird vom Flask-Server unter /js/ ausgeliefert)
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "rootDir": "src",
+    "outDir": "../html/js",
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

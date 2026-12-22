@@ -1,0 +1,8 @@
+# Nur für den Test auf dem eigenen Rechner: macht die Datenbank unter localhost:15432 erreichbar.
+# Nicht 5432: Windows reserviert diesen Port auf manchen Rechnern (Hyper-V/WSL), Docker kann ihn dann nicht belegen.
+# Ändert sich die Nummer, muss sie auch in db_lokal.bat und start.bat (DB_PORT) geändert werden.
+# Wird mit db_lokal.bat zusammen mit compose.yaml gestartet, auf dem Server nicht benutzt.
+services:
+  db:
+    ports:
+      - "127.0.0.1:15432:5432"

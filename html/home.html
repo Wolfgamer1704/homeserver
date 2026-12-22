@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
+    <link rel="stylesheet" href="/css/home.css">
 
     <style>
         /* Hintergrund abdunkeln, solange ein Dialog offen ist */
@@ -38,94 +39,23 @@
         <button id="profile_settings">Einstellungen</button>
     </div>
 
-    <script>
-        // Buttons der Seite und des Profil-Dialogs
-        const buttons = {
-            profileSettings: document.getElementById("profile_settings"),
-            profilePasswordChange: document.getElementById("profilePasswordChange"),
-            profileClose: document.getElementById("profileClose"),
-            changePasswordCancel: document.getElementById("changePasswordCancel"),
-        }
+    <!-- Icons der Dienste: Filebrowser und Jellyfin leiten auf die Links aus der .env weiter -->
+    <nav id="services">
+        <a id="serviceFilebrowser" class="service" href="#">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 16h18l6 6h28v28a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z"/></svg>
+            <span>Filebrowser</span>
+        </a>
+        <a id="serviceMessenger" class="service" href="/messenger">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12h48v32H26l-12 10V44H8z"/><path d="M18 24h28M18 32h18"/></svg>
+            <span>Messenger</span>
+        </a>
+        <a id="serviceJellyfin" class="service" href="#">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="52" height="40" rx="4"/><path d="M27 24l14 8-14 8z"/></svg>
+            <span>Jellyfin</span>
+        </a>
+    </nav>
 
-        // Dialoge, die geöffnet werden können
-        const templates = {
-            profileSettings: document.getElementById("templateProfileSettings"),
-        }
-
-        // Alle Elemente des Passwort-Dialogs
-        const changePasswordHandeler = {
-            template: document.getElementById("templateChangePassword"),
-            current: document.getElementById("changePasswordCurrent"),
-            new: document.getElementById("changePasswordNew"),
-            repeat: document.getElementById("changePasswordConfirm"),
-            save: document.getElementById("changePasswordSave"),
-            cancel: document.getElementById("changePasswordCancel")
-        }
-
-        // Klicks mit den passenden Aktionen verbinden
-        buttons.profileSettings.addEventListener("click", showProfileSettings)
-        buttons.profilePasswordChange.addEventListener("click", () => changePasswordHandeler.template.showModal())
-        buttons.profileClose.addEventListener("click", () => templates.profileSettings.close())
-        changePasswordHandeler.cancel.addEventListener("click", () => changePasswordHandeler.template.close())
-
-        // Holt die Profildaten vom Server, bei einem Fehler null
-        async function getProfileSettings() {
-            const response = await fetch("/api/profile_settings");
-            if(!response.ok){
-                console.log(await response.json())
-                return null;
-            }
-            const data = await response.json()
-            return data
-        }
-
-        // Füllt den Profil-Dialog mit den Daten und öffnet ihn
-        async function showProfileSettings() {
-            const data = await getProfileSettings();
-            if(data == null)return;
-            const profile_settings = {
-                dialog: templates.profileSettings,
-                firstName: templates.profileSettings.querySelector("#profileFirstName"),
-                lastName: templates.profileSettings.querySelector("#profileLastName"),
-                profilename: templates.profileSettings.querySelector("#profileName")
-            }
-
-            profile_settings.firstName.value = data.vorname
-            profile_settings.lastName.value = data.nachname
-            profile_settings.profilename.value = data.profilename
-            if(!profile_settings.dialog.open) profile_settings.dialog.showModal()
-        }
-
-
-        // Prüft die Eingaben und schickt das neue Passwort an python/home.py
-        changePasswordHandeler.save.addEventListener("click", async (e) => {
-            e.preventDefault()
-            if(changePasswordHandeler.current.value == "" || changePasswordHandeler.new.value == "" || changePasswordHandeler.new.value != changePasswordHandeler.repeat.value){
-                alert("Ungültige Eingabe")
-                return;
-            }
-            const response = await fetch("/api/change_password", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({
-                    password: changePasswordHandeler.current.value,
-                    new_password: changePasswordHandeler.new.value,
-                    repeat_password: changePasswordHandeler.repeat.value
-
-                })
-            });
-
-            if(!response.ok){
-                console.error("Response war nicht ok: " + response.statusText)
-                console.error(response.status)
-                alert("Ungültige Eingabe")
-                return;
-            }else{
-                alert("Passwort wurde geändert")
-            }
-
-        })
-
-    </script>
+    <!-- Kompiliert aus typescript/src/home.ts -->
+<script type="module" src="/js/home.js"></script>
 </body>
 </html>

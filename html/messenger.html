@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- Messenger page: chat list on the left, the open chat on the right -->
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messenger</title>
+    <link rel="stylesheet" href="/css/messenger.css">
+</head>
+<body>
+    <header id="topBar">
+        <a id="homeLink" href="/home">&larr; Home</a>
+        <strong>Messenger</strong>
+    </header>
+
+    <div id="layout">
+        <!-- Left side: button for a new chat and the existing chats below it -->
+        <aside id="sidebar">
+            <button id="newChatButton" type="button">Neuer Chat</button>
+            <ul id="chatList"></ul>
+        </aside>
+
+        <!-- Right side: the selected chat -->
+        <main id="chatPane">
+            <p id="chatPlaceholder">Wähle einen Chat oder starte einen neuen.</p>
+            <section id="chatView" hidden>
+                <h2 id="chatTitle"></h2>
+                <p id="chatBanner" hidden></p>
+                <ul id="messageList"></ul>
+                <form id="messageForm" autocomplete="off">
+                    <input id="messageInput" type="text" placeholder="Nachricht schreiben" required>
+                    <button id="sendButton" type="submit">Senden</button>
+                    <button id="fileButton" type="button">Datei teilen</button>
+                    <input id="fileInput" type="file" hidden>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Dialog: choose a person and the settings of the new chat -->
+    <dialog id="newChatDialog">
+        <form id="newChatForm" autocomplete="off">
+            <h2>Neuer Chat</h2>
+            <input id="userSearch" type="search" placeholder="Person suchen">
+            <ul id="userList"></ul>
+            <p>Ausgewählt: <strong id="selectedUser">niemand</strong></p>
+            <label>Passwort (leer lassen = Klartext)
+                <input id="chatPassword" type="password" autocomplete="new-password">
+            </label>
+            <fieldset>
+                <legend>Wenn der Chat 100 MB erreicht</legend>
+                <label><input type="radio" name="fullPolicy" value="lock" checked> Chat sperren</label>
+                <label><input type="radio" name="fullPolicy" value="cleanup"> Älteste Nachrichten und Dateien löschen, bis er unter 50 MB ist</label>
+            </fieldset>
+            <p id="newChatError" role="alert"></p>
+            <button id="createChatButton" type="submit">Chat anlegen</button>
+            <button id="cancelNewChat" type="button">Abbrechen</button>
+        </form>
+    </dialog>
+
+    <!-- Dialog: password of a chat, asked every time a chat is opened -->
+    <dialog id="passwordDialog">
+        <form id="passwordForm" autocomplete="off">
+            <h2 id="passwordTitle">Passwort</h2>
+            <input id="passwordInput" type="password" autocomplete="off" required>
+            <p id="passwordError" role="alert"></p>
+            <button id="passwordSubmit" type="submit">Öffnen</button>
+            <button id="passwordCancel" type="button">Abbrechen</button>
+        </form>
+    </dialog>
+
+    <!-- Dialog: change the password of a chat (current password once, new password twice) -->
+    <dialog id="changePasswordDialog">
+        <form id="changePasswordForm" autocomplete="off">
+            <h2 id="changePasswordTitle">Passwort ändern</h2>
+            <label id="currentPasswordLabel">Aktuelles Passwort
+                <input id="currentPassword" type="password" autocomplete="off">
+            </label>
+            <label>Neues Passwort
+                <input id="newPassword" type="password" autocomplete="off" required>
+            </label>
+            <label>Neues Passwort wiederholen
+                <input id="repeatPassword" type="password" autocomplete="off" required>
+            </label>
+            <p id="changePasswordError" role="alert"></p>
+            <p id="changePasswordProgress"></p>
+            <button id="changePasswordSubmit" type="submit">Passwort ändern</button>
+            <button id="changePasswordCancel" type="button">Abbrechen</button>
+        </form>
+    </dialog>
+
+    <!-- Context menu of a chat (right click) -->
+    <ul id="chatMenu" hidden>
+        <li><button id="menuChangePassword" type="button">Passwort ändern</button></li>
+        <li><button id="menuDeleteChat" type="button">Chat löschen</button></li>
+    </ul>
+
+    <!-- Compiled from typescript/src/messenger.ts -->
+    <script type="module" src="/js/messenger.js"></script>
+</body>
+</html>

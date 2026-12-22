@@ -1,0 +1,219 @@
+/* Look of the messenger page (html/messenger.html) */
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#topBar {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid #ccc;
+}
+
+/* Chat list left, open chat right */
+#layout {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+#sidebar {
+    width: 18rem;
+    border-right: 1px solid #ccc;
+    padding: 0.5rem;
+    overflow-y: auto;
+}
+
+#newChatButton {
+    width: 100%;
+    padding: 0.5rem;
+}
+
+#chatList,
+#userList,
+#messageList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#chatList li button,
+#userList li button {
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+#chatList li button:hover,
+#userList li button:hover {
+    background: #eee;
+}
+
+#chatList li.active button,
+#userList li.selected button {
+    background: #dde8ff;
+    font-weight: bold;
+}
+
+.chat-note {
+    font-size: 0.8em;
+    color: #666;
+}
+
+#chatPane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.5rem 1rem;
+}
+
+#chatPlaceholder {
+    color: #666;
+}
+
+#chatView {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#chatView[hidden],
+#chatBanner[hidden] {
+    display: none;
+}
+
+#chatBanner {
+    margin: 0 0 0.5rem;
+    padding: 0.5rem;
+    background: #fff3cd;
+    border: 1px solid #e0c870;
+}
+
+#chatBanner.error {
+    background: #f8d7da;
+    border-color: #d99;
+}
+
+#messageList {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.message {
+    margin: 0.25rem 0;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.5rem;
+    max-width: 70%;
+    background: #f1f1f1;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Own messages on the right, messages of the other person on the left */
+.message.mine {
+    margin-left: auto;
+    background: #dde8ff;
+}
+
+.message .meta {
+    display: block;
+    font-size: 0.75em;
+    color: #666;
+}
+
+#messageForm {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+}
+
+#messageInput {
+    flex: 1;
+    padding: 0.5rem;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 20rem;
+}
+
+#userList {
+    max-height: 10rem;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+}
+
+[role="alert"] {
+    color: #b00020;
+    min-height: 1.2em;
+    margin: 0;
+}
+
+dialog label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+#changePasswordProgress {
+    margin: 0;
+    color: #555;
+    min-height: 1.2em;
+}
+
+/* Right click menu of a chat */
+#chatMenu {
+    position: fixed;
+    z-index: 10;
+    margin: 0;
+    padding: 0.25rem 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+#chatMenu[hidden] {
+    display: none;
+}
+
+#chatMenu button {
+    display: block;
+    width: 100%;
+    padding: 0.4rem 1.2rem;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+#chatMenu button:hover:not(:disabled) {
+    background: #eee;
+}
+
+#chatMenu button:disabled {
+    color: #999;
+    cursor: not-allowed;
+}
+
+#menuDeleteChat {
+    color: #b00020;
+}

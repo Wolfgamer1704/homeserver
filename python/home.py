@@ -25,6 +25,7 @@ hasher = PasswordHasher()
 @home_routes.post("/api/change_password")
 def change_password():
     """Ändert das Passwort des angemeldeten Benutzers."""
+    print("Change password wird geöffnet")
     username = flask.session.get("username")
     if username is None:
         return flask.jsonify(error="Nicht angemeldet"), 401

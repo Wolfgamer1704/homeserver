@@ -5,3 +5,8 @@
 .env
 **/__pycache__/
 *.bat
+typescript/node_modules/
+html/js/
+messenger_data/
+tests/
+.pytest_cache/

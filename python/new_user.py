@@ -24,6 +24,15 @@ def frage(text: str) -> str:
     return wert
 
 
+def frage_profilename() -> str:
+    """Fragt den Benutzernamen ab. Ein Unterstrich ist nicht erlaubt (Chat-Ordner heissen Ersteller_Empfaenger_Nummer)."""
+    profilename = frage("Benutzername: ")
+    if "_" in profilename:
+        print("Der Benutzername darf keinen Unterstrich enthalten.")
+        sys.exit(1)
+    return profilename
+
+
 def frage_passwort() -> str:
     """Fragt das Passwort zweimal ab (Eingabe bleibt unsichtbar)."""
     passwort = getpass.getpass("Passwort: ")
@@ -38,7 +47,7 @@ def frage_passwort() -> str:
 
 def main() -> None:
     """Fragt alle Daten ab und speichert den neuen Benutzer."""
-    profilename = frage("Benutzername: ")
+    profilename = frage_profilename()
     vorname = frage("Vorname: ")
     nachname = frage("Nachname: ")
     passwort = frage_passwort()

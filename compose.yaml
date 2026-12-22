@@ -12,8 +12,7 @@ services:
     volumes:
       # Daten bleiben beim Neustart erhalten
       - pgdata:/var/lib/postgresql/data
-      # Legt beim ersten Start die Tabellen an
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      # Die Tabellen legt die App beim Start per Alembic-Migration an (python/migrate.py)
     # Die App startet erst, wenn die Datenbank bereit ist
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U homeserver_login_user -d homeserver_dev_login"]
@@ -32,7 +31,13 @@ services:
     environment:
       DB_HOST: db
       homeserver_login_password: ${homeserver_login_password}
-      SECRET_KEY: ${SECRET_KEY:-}
+      SECRET_KEY: ${SECRET_KEY:-${LOGIN_SECRET_KEY:-}}
+      # Ziele der Icons auf der Home-Seite (leer = noch nicht eingestellt)
+      FILEBROWSER_URL: ${FILEBROWSER_URL:-}
+      JELLYFIN_URL: ${JELLYFIN_URL:-}
+    volumes:
+      # Chat-Ordner bleiben beim Neustart und beim Neubauen des Images erhalten
+      - messenger:/data/messenger
 
   # Webserver für HTTPS, als einziger Dienst von außen erreichbar
   caddy:
@@ -52,5 +57,6 @@ services:
 # Dauerhafte Speicher von Docker
 volumes:
   pgdata:
+  messenger:
   caddy_data:
   caddy_config:

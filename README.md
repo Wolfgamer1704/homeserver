@@ -34,3 +34,21 @@ urllib3              2.8.0
 waitress             3.0.2
 Werkzeug             3.1.9
 wrapt                2.5.2
+
+## Frontend (TypeScript)
+Der Quellcode liegt in `typescript/src`. Kompilieren nach `html/js`:
+`npm --prefix typescript install` (einmalig), dann `npm --prefix typescript run build`.
+Im Docker-Image passiert das automatisch.
+
+## Datenbank-Migrationen (Alembic)
+Beim Start des Containers laufen alle offenen Migrationen automatisch (`python -m python.migrate`).
+Neue Migration anlegen: Datei in `migrations/versions` ergänzen (nächste Nummer, `down_revision` auf die vorherige setzen).
+Lokale Test-Datenbank (Docker Desktop): `db_lokal.bat`, danach `start.bat`.
+
+## Messenger und Icons
+- Chat-Ordner liegen im Docker-Volume `messenger` (lokal: `messenger_data`), pro Chat `Ersteller_Empfänger_Nummer` mit `chat.txt`.
+- Filebrowser und Jellyfin: Links in der `.env` eintragen (`FILEBROWSER_URL`, `JELLYFIN_URL`, siehe `.env.example`).
+  Die 100 GB pro Benutzer richtest du im Filebrowser selbst ein.
+- Tests: `pip install -r requirements-dev.txt`, dann `python -m pytest` (braucht eine laufende Test-Datenbank wie in `db_lokal.bat`).
+  `tests/e2e_messenger.mjs` prüft Verschlüsselung und Datei-Teilen gegen einen laufenden Server.
+

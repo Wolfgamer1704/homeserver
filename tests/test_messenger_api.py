@@ -263,6 +263,14 @@ def test_icon_links_come_from_the_settings(monkeypatch):
     assert client_of("anna").get("/api/links").get_json() == {"filebrowser": "https://files.example", "jellyfin": ""}
 
 
+def test_makemkv_link_is_only_sent_to_allowed_users(monkeypatch):
+    from python import config
+    monkeypatch.setattr(config, "MAKEMKV_URL", "http://rip.example")
+    monkeypatch.setattr(config, "MAKEMKV_USERS", {"anna"})
+    assert client_of("anna").get("/api/links").get_json()["makemkv"] == "http://rip.example"
+    assert "makemkv" not in client_of("ben").get("/api/links").get_json()
+
+
 # ---------- deleting a chat ----------
 
 def test_both_users_can_delete_a_chat_with_everything_in_it():

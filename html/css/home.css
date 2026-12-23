@@ -20,6 +20,11 @@
     text-decoration: none;
 }
 
+/* display: flex oben würde das hidden-Attribut sonst aufheben */
+.service[hidden] {
+    display: none;
+}
+
 .service:hover,
 .service:focus-visible {
     background: #eef3ff;

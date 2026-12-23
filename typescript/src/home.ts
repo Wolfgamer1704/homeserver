@@ -108,6 +108,8 @@ changePasswordHandeler.save.addEventListener("click", async (e: MouseEvent) => {
 interface ServiceLinks {
     filebrowser: string;
     jellyfin: string;
+    /** Only sent to users who may use MakeMKV. */
+    makemkv?: string;
 }
 
 /** Sends the user to the address, or tells them that the address is not set in the .env file yet. */
@@ -129,6 +131,11 @@ async function setupServiceLinks(): Promise<void> {
     const links: ServiceLinks = await response.json();
     connectService(getElement<HTMLAnchorElement>("serviceFilebrowser"), links.filebrowser);
     connectService(getElement<HTMLAnchorElement>("serviceJellyfin"), links.jellyfin);
+    if (links.makemkv !== undefined) {
+        const makemkv = getElement<HTMLAnchorElement>("serviceMakemkv");
+        connectService(makemkv, links.makemkv);
+        makemkv.hidden = false;
+    }
 }
 
 setupServiceLinks();

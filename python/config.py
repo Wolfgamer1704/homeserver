@@ -16,9 +16,13 @@ MEBIBYTE = 1024 * 1024
 # Folder that holds one sub folder per chat (a Docker volume on the server)
 MESSENGER_DIR = Path(os.environ.get("MESSENGER_DIR", PROJECT_DIR / "messenger_data"))
 
-# Targets of the two icons on the home page; empty = not configured yet
+# Targets of the icons on the home page; empty = not configured yet
 FILEBROWSER_URL = os.environ.get("FILEBROWSER_URL", "")
 JELLYFIN_URL = os.environ.get("JELLYFIN_URL", "")
+MAKEMKV_URL = os.environ.get("MAKEMKV_URL", "")
+
+# Profile names that get the MakeMKV icon (comma separated, case sensitive)
+MAKEMKV_USERS = {name.strip() for name in (os.environ.get("MAKEMKV_USERS") or "admin,Nico").split(",")}
 
 # Wrong passwords that are only rejected. The next wrong one destroys the chat.
 MAX_REJECTED_PASSWORDS = 3

@@ -35,6 +35,8 @@ services:
       # Ziele der Icons auf der Home-Seite (leer = noch nicht eingestellt)
       FILEBROWSER_URL: ${FILEBROWSER_URL:-}
       JELLYFIN_URL: ${JELLYFIN_URL:-}
+      MAKEMKV_URL: ${MAKEMKV_URL:-}
+      MAKEMKV_USERS: ${MAKEMKV_USERS:-admin,Nico}
     volumes:
       # Chat-Ordner bleiben beim Neustart und beim Neubauen des Images erhalten
       - messenger:/data/messenger

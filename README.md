@@ -56,3 +56,8 @@ Lokale Test-Datenbank (Docker Desktop): `db_lokal.bat`, danach `start.bat`.
 - Seite `/youtube`, Dienst `downloader` in `compose.yaml`; lädt als MKV nach `/mnt/daten/filme` bzw. `serien`.
 - Braucht `SECRET_KEY` in der `.env` und die eingebundene Festplatte. Ohne Docker (start.bat) läuft der Dienst nicht.
 - Funktioniert YouTube nicht mehr: `docker compose build --no-cache downloader app`, dann `docker compose up -d`.
+
+## Rechte pro Benutzer
+- `ADMIN_USERS` (Standard `admin,Nico`): Rechtsklick auf ein Icon der Home-Seite legt fest, wer es benutzen darf.
+- Ohne Einstellung sind nur Filebrowser und Jellyfin erlaubt.
+- Messenger und YouTube sperrt auch der Server. Bei Filebrowser, Jellyfin und MakeMKV wird nur das Icon samt Link ausgeblendet.

@@ -1,5 +1,6 @@
 /** Home-Seite nach dem Login: Profil anzeigen und Passwort ändern. */
 import { getElement } from "./dom.js";
+import { setupPermissionMenu } from "./permissions.js";
 
 /** Antwort von /api/profile_settings. */
 interface ProfileSettings {
@@ -104,12 +105,14 @@ changePasswordHandeler.save.addEventListener("click", async (e: MouseEvent) => {
     }
 });
 
-/** Addresses of the external services, an empty text means: not configured yet. */
+/** Answer of /api/links. */
 interface ServiceLinks {
-    filebrowser: string;
-    jellyfin: string;
-    /** Only sent to users who may use MakeMKV. */
-    makemkv?: string;
+    /** The icons the user may use. */
+    services: string[];
+    /** Admins may change the rights with a right click. */
+    admin: boolean;
+    /** Addresses of the external services, an empty text means: not configured yet. */
+    links: Record<string, string>;
 }
 
 /** Sends the user to the address, or tells them that the address is not set in the .env file yet. */
@@ -124,18 +127,21 @@ function connectService(anchor: HTMLAnchorElement, url: string): void {
     anchor.href = url;
 }
 
-/** Loads the addresses of Filebrowser and Jellyfin and connects them to their icons. */
+/** Shows the allowed icons, connects their addresses and, for admins, the right click menu. */
 async function setupServiceLinks(): Promise<void> {
     const response = await fetch("/api/links");
     if (!response.ok) return;
-    const links: ServiceLinks = await response.json();
-    connectService(getElement<HTMLAnchorElement>("serviceFilebrowser"), links.filebrowser);
-    connectService(getElement<HTMLAnchorElement>("serviceJellyfin"), links.jellyfin);
-    if (links.makemkv !== undefined) {
-        const makemkv = getElement<HTMLAnchorElement>("serviceMakemkv");
-        connectService(makemkv, links.makemkv);
-        makemkv.hidden = false;
+    const data: ServiceLinks = await response.json();
+    const icons = new Map<string, HTMLAnchorElement>();
+    for (const icon of document.querySelectorAll<HTMLAnchorElement>("#services .service")) {
+        const service = icon.dataset.service!;
+        if (!data.services.includes(service)) continue;
+        const url = data.links[service];
+        if (url !== undefined) connectService(icon, url);
+        icon.hidden = false;
+        icons.set(service, icon);
     }
+    if (data.admin) setupPermissionMenu(icons);
 }
 
 setupServiceLinks();

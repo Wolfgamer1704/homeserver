@@ -9,7 +9,7 @@ import threading
 import pytest
 import yt_dlp
 
-from python import downloader_app, youtube_service as service
+from python import downloader_app, permissions, youtube_service as service
 
 LINK = "https://www.youtube.com/watch?v=abc"
 
@@ -129,10 +129,13 @@ def test_missing_disk(work_dir, monkeypatch):
         service.list_series()
 
 
-def test_api_needs_login_and_json():
+def test_api_needs_login_and_json(monkeypatch):
+    monkeypatch.setattr(permissions, "allowed_services", lambda name: {"youtube"})
     client = downloader_app.app.test_client()
     assert client.get("/api/youtube/jobs").status_code == 401
     with client.session_transaction() as session:
         session["username"] = "anna"
     assert client.get("/api/youtube/jobs").get_json() == {"jobs": []}
     assert client.post("/api/youtube/download", data="kind=film").status_code == 400
+    monkeypatch.setattr(permissions, "allowed_services", lambda name: set())
+    assert client.get("/api/youtube/jobs").status_code == 403

@@ -21,8 +21,8 @@ FILEBROWSER_URL = os.environ.get("FILEBROWSER_URL", "")
 JELLYFIN_URL = os.environ.get("JELLYFIN_URL", "")
 MAKEMKV_URL = os.environ.get("MAKEMKV_URL", "")
 
-# Profile names that get the MakeMKV icon (comma separated, case sensitive)
-MAKEMKV_USERS = {name.strip() for name in (os.environ.get("MAKEMKV_USERS") or "admin,Nico").split(",")}
+# Profile names that may use everything and change the rights (comma separated, case sensitive)
+ADMIN_USERS = {name.strip() for name in (os.environ.get("ADMIN_USERS") or "admin,Nico").split(",")}
 
 # Wrong passwords that are only rejected. The next wrong one destroys the chat.
 MAX_REJECTED_PASSWORDS = 3

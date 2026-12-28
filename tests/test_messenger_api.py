@@ -29,12 +29,14 @@ def migrated_database():
 def clean_state():
     """Empty tables and chat folders, then three users."""
     with psycopg.connect(util.get_url()) as connection:
-        connection.execute("TRUNCATE chats, users RESTART IDENTITY CASCADE")
+        connection.execute("TRUNCATE chats, users, service_permissions RESTART IDENTITY CASCADE")
         for name in ("anna", "ben", "carla"):
             connection.execute(
                 "INSERT INTO users (profilename, passwort, vorname, nachname) VALUES (%s, 'x', %s, 'Test')",
                 (name, name.title()),
             )
+            # The messenger is not allowed by default
+            connection.execute("INSERT INTO service_permissions VALUES (%s, 'messenger', TRUE)", (name,))
     root = service._storage._root
     for entry in root.iterdir():
         if entry.name != ".uploads":
@@ -260,15 +262,9 @@ def test_icon_links_come_from_the_settings(monkeypatch):
     from python import config
     monkeypatch.setattr(config, "FILEBROWSER_URL", "https://files.example")
     monkeypatch.setattr(config, "JELLYFIN_URL", "")
-    assert client_of("anna").get("/api/links").get_json() == {"filebrowser": "https://files.example", "jellyfin": ""}
-
-
-def test_makemkv_link_is_only_sent_to_allowed_users(monkeypatch):
-    from python import config
-    monkeypatch.setattr(config, "MAKEMKV_URL", "http://rip.example")
-    monkeypatch.setattr(config, "MAKEMKV_USERS", {"anna"})
-    assert client_of("anna").get("/api/links").get_json()["makemkv"] == "http://rip.example"
-    assert "makemkv" not in client_of("ben").get("/api/links").get_json()
+    assert client_of("anna").get("/api/links").get_json() == {
+        "services": ["filebrowser", "jellyfin", "messenger"], "admin": False,
+        "links": {"filebrowser": "https://files.example", "jellyfin": ""}}
 
 
 # ---------- deleting a chat ----------

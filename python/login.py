@@ -15,6 +15,7 @@ from python import util
 from python.home import home_routes
 from python.links import links_routes
 from python.messenger import messenger_routes
+from python.permissions import denied, permission_routes
 from python import config
 
 
@@ -35,6 +36,7 @@ app.register_blueprint(home_routes)
 # Routen des Messengers und der Icon-Links
 app.register_blueprint(messenger_routes)
 app.register_blueprint(links_routes)
+app.register_blueprint(permission_routes)
 
 @app.post("/api/login")
 def login():
@@ -83,7 +85,7 @@ def youtube_site():
     """Seite für YouTube-Downloads; die /api/youtube-Aufrufe beantwortet der Dienst "downloader"."""
     if "username" not in flask.session:
         return flask.redirect("/")
-    return flask.send_from_directory(HTML_DIR, "youtube.html")
+    return denied("youtube") or flask.send_from_directory(HTML_DIR, "youtube.html")
 
 @app.get("/css/<path:filename>")
 def css_files(filename: str):

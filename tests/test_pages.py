@@ -14,7 +14,7 @@ def windows_like_mime_types():
     mimetypes.add_type("text/javascript", ".js")
 
 
-@pytest.mark.parametrize("name", ["login.js", "home.js", "messenger.js", "dom.js", "crypto.js", "api.js"])
+@pytest.mark.parametrize("name", ["login.js", "home.js", "messenger.js", "dom.js", "permissions.js", "crypto.js", "api.js"])
 def test_javascript_is_always_served_as_javascript(windows_like_mime_types, name):
     response = app.test_client().get(f"/js/{name}")
     assert response.status_code == 200

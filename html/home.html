@@ -34,31 +34,37 @@
         <button id="changePasswordCancel">Exit</button>
     </dialog>
 
+    <!-- Dialog: Rechte eines Icons (Rechtsklick, nur für Admins) -->
+    <dialog id="permissionDialog">
+        <h2 id="permissionTitle"></h2>
+        <div id="permissionUsers"></div>
+        <button id="permissionClose">Schließen</button>
+    </dialog>
+
     <!-- Leiste oben mit den Einstellungen -->
     <div id="topPanel">
         <button id="profile_settings">Einstellungen</button>
     </div>
 
-    <!-- Icons der Dienste: Filebrowser und Jellyfin leiten auf die Links aus der .env weiter -->
+    <!-- Icons der Dienste: home.ts blendet die erlaubten ein -->
     <nav id="services">
-        <a id="serviceFilebrowser" class="service" href="#">
+        <a id="serviceFilebrowser" class="service" data-service="filebrowser" href="#" hidden>
             <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 16h18l6 6h28v28a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z"/></svg>
             <span>Filebrowser</span>
         </a>
-        <a id="serviceMessenger" class="service" href="/messenger">
+        <a id="serviceMessenger" class="service" data-service="messenger" href="/messenger" hidden>
             <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12h48v32H26l-12 10V44H8z"/><path d="M18 24h28M18 32h18"/></svg>
             <span>Messenger</span>
         </a>
-        <a id="serviceJellyfin" class="service" href="#">
+        <a id="serviceJellyfin" class="service" data-service="jellyfin" href="#" hidden>
             <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="52" height="40" rx="4"/><path d="M27 24l14 8-14 8z"/></svg>
             <span>Jellyfin</span>
         </a>
-        <!-- Nur für die Benutzer aus MAKEMKV_USERS, home.ts blendet das Icon ein -->
-        <a id="serviceMakemkv" class="service" href="#" hidden>
+        <a id="serviceMakemkv" class="service" data-service="makemkv" href="#" hidden>
             <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="7"/></svg>
             <span>MakeMKV</span>
         </a>
-        <a id="serviceYoutube" class="service" href="/youtube">
+        <a id="serviceYoutube" class="service" data-service="youtube" href="/youtube" hidden>
             <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v32M20 28l12 12 12-12M10 46v10h44V46"/></svg>
             <span>YouTube-Download</span>
         </a>

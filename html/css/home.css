@@ -44,3 +44,9 @@
 .service {
     text-align: center;
 }
+
+/* Dialog der Rechte: ein Benutzer pro Zeile */
+#permissionUsers label {
+    display: block;
+    margin: 0.4rem 0;
+}

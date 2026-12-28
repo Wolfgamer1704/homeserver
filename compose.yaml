@@ -36,7 +36,8 @@ services:
       FILEBROWSER_URL: ${FILEBROWSER_URL:-}
       JELLYFIN_URL: ${JELLYFIN_URL:-}
       MAKEMKV_URL: ${MAKEMKV_URL:-}
-      MAKEMKV_USERS: ${MAKEMKV_USERS:-admin,Nico}
+      # Dürfen alles und vergeben die Rechte (Rechtsklick auf ein Icon)
+      ADMIN_USERS: ${ADMIN_USERS:-admin,Nico}
     volumes:
       # Chat-Ordner bleiben beim Neustart und beim Neubauen des Images erhalten
       - messenger:/data/messenger
@@ -48,7 +49,13 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     command: ["python", "-m", "waitress", "--listen=0.0.0.0:5000", "python.downloader_app:app"]
+    # Die Datenbank wird für die Rechte der Benutzer gebraucht
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
+      DB_HOST: db
+      ADMIN_USERS: ${ADMIN_USERS:-admin,Nico}
       homeserver_login_password: ${homeserver_login_password}
       SECRET_KEY: ${SECRET_KEY:-${LOGIN_SECRET_KEY:-}}
       MEDIA_DIR: /media

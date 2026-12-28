@@ -8,12 +8,18 @@ import flask
 from python import chat_repository, config
 from python.chat_service import ChatError, ChatService
 from python.chat_storage import ChatStorage
+from python.permissions import denied
 from python.session import current_username, login_required
 
 _STREAM_CHUNK_BYTES = 64 * 1024
 
 messenger_routes = flask.Blueprint("messenger_routes", __name__)
 service = ChatService(ChatStorage(config.MESSENGER_DIR))
+
+
+@messenger_routes.before_request
+def check_permission():
+    return denied("messenger")
 
 
 @messenger_routes.errorhandler(ChatError)

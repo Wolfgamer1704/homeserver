@@ -10,6 +10,7 @@ import flask
 import yt_dlp
 
 from python import youtube_service as service
+from python.permissions import denied
 from python.session import current_username, login_required
 
 app = flask.Flask(__name__)
@@ -20,6 +21,11 @@ app.config["SESSION_COOKIE_SECURE"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 jobs = service.JobQueue()
+
+
+@app.before_request
+def check_permission():
+    return denied("youtube")
 
 
 def body() -> dict[str, Any]:

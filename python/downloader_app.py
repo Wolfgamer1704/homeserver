@@ -10,7 +10,7 @@ import flask
 import yt_dlp
 
 from python import youtube_service as service
-from python.permissions import denied
+from python.permissions import denied, is_admin
 from python.session import current_username, login_required
 
 app = flask.Flask(__name__)
@@ -41,7 +41,7 @@ def show_error(error: Exception):
 
 @app.errorhandler(yt_dlp.utils.DownloadError)
 def show_youtube_error(error: Exception):
-    return flask.jsonify(error=service.clean_error(error)), 502
+    return flask.jsonify(error=service.clean_error(error, is_admin(flask.session.get("username", "")))), 502
 
 
 @app.get("/")
@@ -59,13 +59,14 @@ def series():
 @login_required
 def info():
     data = body()
-    return flask.jsonify(service.describe(service.check_url(data.get("url")), data.get("playlist") is True))
+    return flask.jsonify(service.describe(service.check_url(data.get("url")), data.get("playlist") is True,
+                                          is_admin(current_username())))
 
 
 @app.post("/api/youtube/download")
 @login_required
 def download():
-    job = service.create_job(current_username(), body())
+    job = service.create_job(current_username(), body(), is_admin(current_username()))
     jobs.add(job)
     return flask.jsonify(job.public()), 202
 

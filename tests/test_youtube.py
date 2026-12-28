@@ -139,3 +139,60 @@ def test_api_needs_login_and_json(monkeypatch):
     assert client.post("/api/youtube/download", data="kind=film").status_code == 400
     monkeypatch.setattr(permissions, "allowed_services", lambda name: set())
     assert client.get("/api/youtube/jobs").status_code == 403
+
+
+AGE_MESSAGE = "ERROR: [youtube] abc: Sign in to confirm your age. This video may be inappropriate for some users."
+
+
+@pytest.fixture
+def age_restricted(work_dir, monkeypatch):
+    """yt-dlp refuses without cookies. Returns the cookie files yt-dlp was given."""
+    given = []
+
+    def run(url, options, download):
+        cookiefile = options.get("cookiefile")
+        if cookiefile is None:
+            raise yt_dlp.utils.DownloadError(AGE_MESSAGE)
+        with open(cookiefile, encoding="utf-8") as file:
+            given.append((cookiefile, file.read()))
+        return {"title": "18+", "formats": []}
+
+    monkeypatch.setattr(service, "run_ydl", run)
+    monkeypatch.setattr(service, "COOKIES_FILE", work_dir / "cookies.txt")
+    monkeypatch.setenv("HOME", str(work_dir))
+    return given
+
+
+def test_cookies_are_used_as_a_copy_and_removed(age_restricted, work_dir):
+    (work_dir / "cookies.txt").write_text("secret")
+    assert service.describe(LINK, False, cookies=True)["title"] == "18+"
+    (path, content), = age_restricted
+    assert content == "secret" and path != str(work_dir / "cookies.txt")
+    assert [p.name for p in work_dir.iterdir()] == ["cookies.txt"]
+
+
+def test_others_never_get_the_cookies(age_restricted, work_dir):
+    (work_dir / "cookies.txt").write_text("secret")
+    with pytest.raises(yt_dlp.utils.DownloadError) as error:
+        service.describe(LINK, False)
+    assert age_restricted == []
+    assert service.clean_error(error.value) == "Dieses Video ist altersbeschränkt und kann nicht geladen werden."
+
+
+def test_admin_without_cookie_file_gets_a_hint(age_restricted):
+    with pytest.raises(yt_dlp.utils.DownloadError) as error:
+        service.describe(LINK, False, cookies=True)
+    assert "Cookies fehlen" in service.clean_error(error.value, cookies=True)
+
+
+@pytest.mark.parametrize("name, expected", [("Nico", True), ("anna", False)])
+def test_only_admins_download_with_cookies(media, monkeypatch, name, expected):
+    queued = []
+    monkeypatch.setattr(permissions, "allowed_services", lambda user: {"youtube"})
+    monkeypatch.setattr(downloader_app.jobs, "add", queued.append)
+    client = downloader_app.app.test_client()
+    with client.session_transaction() as session:
+        session["username"] = name
+    body = {"url": LINK, "kind": "film", "name": "x", "cookies": True}
+    assert "cookies" not in client.post("/api/youtube/download", json=body).get_json()
+    assert queued[0].cookies is expected

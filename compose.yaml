@@ -63,6 +63,8 @@ services:
       DENO_DIR: /home/downloader/deno
     volumes:
       - /mnt/daten:/media
+      # cookies.txt für altersbeschränkte Videos (nur admin und Nico), liegt außerhalb des Repos
+      - /home/serveradmin/docker/youtube-cookies:/cookies:ro
 
   # Webserver für HTTPS, als einziger Dienst von außen erreichbar
   caddy:

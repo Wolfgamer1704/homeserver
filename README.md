@@ -61,3 +61,8 @@ Lokale Test-Datenbank (Docker Desktop): `db_lokal.bat`, danach `start.bat`.
 - `ADMIN_USERS` (Standard `admin,Nico`): Rechtsklick auf ein Icon der Home-Seite legt fest, wer es benutzen darf.
 - Ohne Einstellung sind nur Filebrowser und Jellyfin erlaubt.
 - Messenger und YouTube sperrt auch der Server. Bei Filebrowser, Jellyfin und MakeMKV wird nur das Icon samt Link ausgeblendet.
+
+## Altersbeschränkte Videos
+- Nur für `ADMIN_USERS`: `/home/serveradmin/docker/youtube-cookies/cookies.txt` auf dem Server (Netscape-Format, `chmod 600`).
+- Die Datei ist so viel wert wie ein Login: nie ins Repo. Das Konto kann von YouTube gesperrt werden.
+- Ein abgelaufenes Cookie ersetzt du durch einen neuen Export, ein Neustart ist nicht nötig.

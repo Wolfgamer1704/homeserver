@@ -12,3 +12,5 @@ html/js/
 messenger_data/
 tests/_work/
 .pytest_cache/
+# Zugangsdaten für YouTube
+cookies.txt

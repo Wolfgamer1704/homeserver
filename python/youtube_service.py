@@ -16,6 +16,9 @@ import yt_dlp
 MEDIA_DIR = Path(os.environ.get("MEDIA_DIR", "/media"))
 # Halbfertige Dateien liegen auf der Platte, aber außerhalb der Jellyfin-Bibliotheken
 WORK_NAME = "youtube_arbeit"
+# Cookies eines volljährigen YouTube-Kontos, nur für Admins (siehe README). Nie ins Git-Repo!
+COOKIES_FILE = Path(os.environ.get("COOKIES_FILE", "/cookies/cookies.txt"))
+AGE_ERROR = re.compile(r"confirm your age|age[- ]restricted|inappropriate for some users", re.IGNORECASE)
 MAX_PLAYLIST = 200
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"}
 EPISODE = re.compile(r"S(\d+)E(\d+)(?:-E?(\d+))?", re.IGNORECASE)
@@ -96,8 +99,28 @@ def run_ydl(url: str, options: dict[str, Any], download: bool) -> dict[str, Any]
         return ydl.extract_info(url, download=download)
 
 
-def playlist_entries(url: str) -> tuple[str, list[dict[str, str]]]:
-    info = run_ydl(url, {"extract_flat": "in_playlist", "noplaylist": False}, False)
+def fetch(url: str, options: dict[str, Any], download: bool, cookies: bool) -> dict[str, Any]:
+    """Erst ohne Konto. Nur bei einer Alterssperre und mit cookies=True ein zweiter Versuch mit Cookies.
+
+    So wird das Konto so selten wie möglich benutzt.
+    """
+    try:
+        return run_ydl(url, options, download)
+    except yt_dlp.utils.DownloadError as error:
+        if not (cookies and AGE_ERROR.search(str(error)) and COOKIES_FILE.is_file()):
+            raise
+    # yt-dlp schreibt in die Cookie-Datei zurück, deshalb bekommt es eine eigene Kopie
+    copy = Path.home() / f".cookies-{uuid.uuid4().hex}.txt"
+    try:
+        copy.touch(mode=0o600)
+        copy.write_bytes(COOKIES_FILE.read_bytes())
+        return run_ydl(url, {**options, "cookiefile": str(copy)}, download)
+    finally:
+        copy.unlink(missing_ok=True)
+
+
+def playlist_entries(url: str, cookies: bool = False) -> tuple[str, list[dict[str, str]]]:
+    info = fetch(url, {"extract_flat": "in_playlist", "noplaylist": False}, False, cookies)
     entries = [{"url": e.get("url") or e.get("webpage_url"), "title": e.get("title") or "Video"}
                for e in info.get("entries") or [] if e]
     if not entries:
@@ -118,10 +141,10 @@ def audio_languages(info: dict[str, Any]) -> list[dict[str, Any]]:
     return [{"code": c, "original": o} for c, o in sorted(found.items(), key=lambda i: (not i[1], i[0]))]
 
 
-def describe(url: str, playlist: bool) -> dict[str, Any]:
+def describe(url: str, playlist: bool, cookies: bool = False) -> dict[str, Any]:
     """Details für die Auswahl. Bei Playlists gelten Qualität und Sprachen des ersten Videos."""
-    title, entries = playlist_entries(url) if playlist else (None, None)
-    info = run_ydl(entries[0]["url"] if entries else url, {"noplaylist": True}, False)
+    title, entries = playlist_entries(url, cookies) if playlist else (None, None)
+    info = fetch(entries[0]["url"] if entries else url, {"noplaylist": True}, False, cookies)
     heights = sorted({f["height"] for f in info.get("formats") or []
                       if f.get("height") and f.get("vcodec") != "none"}, reverse=True)
     return {
@@ -153,6 +176,7 @@ class Job:
     height: int | None
     languages: list[str]
     playlist: bool
+    cookies: bool = False
     id: str = field(default_factory=lambda: uuid.uuid4().hex)
     status: str = "wartet"  # wartet, läuft, fertig, fehler
     step: str = "Wartet"
@@ -166,7 +190,7 @@ class Job:
 
     def public(self) -> dict[str, Any]:
         data = asdict(self)
-        del data["owner"], data["url"]
+        del data["owner"], data["url"], data["cookies"]
         return data
 
 
@@ -183,7 +207,7 @@ def target_path(job: Job, index: int, title: str) -> Path:
 
 def download_one(job: Job, url: str, index: int, target: Path) -> None:
     """Lädt ein Video in den Arbeitsordner und verschiebt erst die fertige MKV in die Bibliothek."""
-    info = run_ydl(url, {"noplaylist": True}, False)
+    info = fetch(url, {"noplaylist": True}, False, job.cookies)
     available = {lang["code"] for lang in audio_languages(info)}
     languages = [code for code in job.languages if code in available]
     missing = sorted(set(job.languages) - available)
@@ -213,7 +237,7 @@ def download_one(job: Job, url: str, index: int, target: Path) -> None:
     work = MEDIA_DIR / WORK_NAME / job.id
     work.mkdir(parents=True, exist_ok=True)
     try:
-        run_ydl(url, {
+        fetch(url, {
             "noplaylist": True,
             "format": format_selector(job.height, languages),
             "allow_multiple_audio_streams": True,
@@ -227,7 +251,7 @@ def download_one(job: Job, url: str, index: int, target: Path) -> None:
                 {"key": "FFmpegVideoRemuxer", "preferedformat": "mkv"},
                 {"key": "FFmpegMetadata", "add_metadata": True},
             ],
-        }, True)
+        }, True, job.cookies)
         result = work / "video.mkv"
         if not result.is_file():
             raise DownloadError("Es ist keine MKV-Datei entstanden.")
@@ -243,7 +267,7 @@ def run_job(job: Job) -> None:
     job.status, job.step = "läuft", "Liest die Videodaten"
     try:
         if job.playlist:
-            _, entries = playlist_entries(job.url)
+            _, entries = playlist_entries(job.url, job.cookies)
         else:
             entries = [{"url": job.url, "title": job.name}]
         job.total = len(entries)
@@ -265,15 +289,19 @@ def run_job(job: Job) -> None:
                 download_one(job, entry["url"], index, target)
             except (yt_dlp.utils.DownloadError, DownloadError, OSError) as error:
                 failed += 1
-                job.notes.append(f"{entry['title']}: {clean_error(error)}")
+                job.notes.append(f"{entry['title']}: {clean_error(error, job.cookies)}")
         if failed:
             raise DownloadError(f"{failed} von {job.total} Videos sind fehlgeschlagen.")
         job.status, job.step, job.percent, job.eta = "fertig", "Fertig", 100.0, None
     except Exception as error:  # der Arbeits-Thread darf nicht sterben
-        job.status, job.step, job.error, job.eta = "fehler", "Fehlgeschlagen", clean_error(error), None
+        job.status, job.step, job.error, job.eta = "fehler", "Fehlgeschlagen", clean_error(error, job.cookies), None
 
 
-def clean_error(error: Exception) -> str:
+def clean_error(error: Exception, cookies: bool = False) -> str:
+    if AGE_ERROR.search(str(error)):
+        if cookies:
+            return "Altersbeschränkt: Die YouTube-Cookies fehlen oder sind abgelaufen."
+        return "Dieses Video ist altersbeschränkt und kann nicht geladen werden."
     return re.sub(r"\x1b\[[0-9;]*m", "", str(error)).removeprefix("ERROR: ")[:300]
 
 
@@ -304,7 +332,7 @@ class JobQueue:
             self._queue.task_done()
 
 
-def create_job(owner: str, data: dict[str, Any]) -> Job:
+def create_job(owner: str, data: dict[str, Any], cookies: bool = False) -> Job:
     """Prüft die Eingaben aus dem Browser."""
     kind = data.get("kind")
     if kind not in ("film", "serie"):
@@ -321,4 +349,4 @@ def create_job(owner: str, data: dict[str, Any]) -> Job:
         raise DownloadError("Ungültige Sprache.")
     return Job(owner=owner, url=check_url(data.get("url")), kind=kind, name=check_name(data.get("name")),
                season=season, episode=episode, height=height, languages=languages[:10],
-               playlist=data.get("playlist") is True)
+               playlist=data.get("playlist") is True, cookies=cookies)

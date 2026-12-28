@@ -10,5 +10,11 @@ homeserver, homeserverzehnpfennig, localhost {
     # Selbst ausgestelltes Zertifikat, deshalb warnt der Browser
     tls internal
     # In Docker heißt die App "app"; start.bat setzt APP_HOST auf den eigenen Rechner
-    reverse_proxy {$APP_HOST:app}:5000
+    # YouTube-Downloads beantwortet der eigene Dienst "downloader"
+    handle /api/youtube/* {
+        reverse_proxy {$DOWNLOADER_HOST:127.0.0.1}:5000
+    }
+    handle {
+        reverse_proxy {$APP_HOST:app}:5000
+    }
 }

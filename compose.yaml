@@ -41,6 +41,22 @@ services:
       # Chat-Ordner bleiben beim Neustart und beim Neubauen des Images erhalten
       - messenger:/data/messenger
 
+  # YouTube-Downloads nach /mnt/daten. Läuft als Benutzer 1000, dem die Festplatte gehört.
+  downloader:
+    build: .
+    container_name: homeserver-downloader
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["python", "-m", "waitress", "--listen=0.0.0.0:5000", "python.downloader_app:app"]
+    environment:
+      homeserver_login_password: ${homeserver_login_password}
+      SECRET_KEY: ${SECRET_KEY:-${LOGIN_SECRET_KEY:-}}
+      MEDIA_DIR: /media
+      HOME: /home/downloader
+      DENO_DIR: /home/downloader/deno
+    volumes:
+      - /mnt/daten:/media
+
   # Webserver für HTTPS, als einziger Dienst von außen erreichbar
   caddy:
     image: caddy:2
@@ -48,6 +64,9 @@ services:
     restart: unless-stopped
     depends_on:
       - app
+      - downloader
+    environment:
+      DOWNLOADER_HOST: downloader
     ports:
       - "80:80"
       - "443:443"

@@ -39,3 +39,8 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* Lange Namen wie "YouTube-Download" mittig umbrechen */
+.service {
+    text-align: center;
+}

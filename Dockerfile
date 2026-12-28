@@ -18,6 +18,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# ffmpeg fügt beim YouTube-Download Bild und Tonspuren zur MKV zusammen
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+
 # Abhängigkeiten zuerst, damit der Build-Cache bei Code-Änderungen greift
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -34,6 +37,8 @@ COPY --from=frontend /build/html/js ./html/js
 RUN useradd --system --no-create-home appuser
 # Ordner der Chats (Docker-Volume "messenger"); gehört dem App-Benutzer, damit er dort schreiben darf
 ENV MESSENGER_DIR=/data/messenger
+# Arbeitsverzeichnis für den Dienst "downloader" (läuft als Benutzer 1000)
+RUN mkdir -p /home/downloader && chown 1000:1000 /home/downloader
 RUN mkdir -p /data/messenger && chown appuser /data/messenger
 USER appuser
 

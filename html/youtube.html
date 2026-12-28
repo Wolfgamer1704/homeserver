@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- YouTube-Videos in die Jellyfin-Bibliotheken laden -->
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube-Download</title>
+    <link rel="stylesheet" href="/css/youtube.css">
+</head>
+<body>
+    <header>
+        <a href="/home">&larr; Home</a>
+        <strong>YouTube-Download</strong>
+    </header>
+
+    <main>
+        <p id="message" role="alert" hidden></p>
+
+        <form id="linkForm">
+            <label>YouTube-Link <input type="url" id="url" required></label>
+            <label class="inline"><input type="checkbox" id="playlist"> Ganze Playlist laden</label>
+            <button id="check">Weiter</button>
+        </form>
+
+        <form id="downloadForm" hidden>
+            <h2 id="videoTitle"></h2>
+            <p id="videoMeta"></p>
+            <details id="videoList"><summary>Videos anzeigen</summary><ol></ol></details>
+
+            <fieldset>
+                <legend>1. Wohin?</legend>
+                <label class="inline"><input type="radio" name="kind" value="film" checked> Filme / Videos</label>
+                <label class="inline"><input type="radio" name="kind" value="serie"> Serien</label>
+            </fieldset>
+
+            <fieldset>
+                <legend>2. Ordner</legend>
+                <label id="filmFields">Name (so heißt es in Jellyfin) <input type="text" id="filmName" maxlength="100"></label>
+                <div id="seriesFields" hidden>
+                    <div id="seriesButtons"></div>
+                    <button type="button" id="newSeries">+ Neue Serie anlegen</button>
+                    <label id="newSeriesLabel" hidden>Name der neuen Serie <input type="text" id="seriesName" maxlength="100"></label>
+                    <p id="chosenSeries"></p>
+                    <label>Staffel <input type="number" id="season" min="1" max="999" value="1"></label>
+                    <label>Ab Folge <input type="number" id="episode" min="1" max="999" value="1"></label>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>3. Details</legend>
+                <label>Qualität <select id="quality"></select></label>
+                <div id="languages"></div>
+                <p>Format: immer MKV</p>
+            </fieldset>
+
+            <button id="start">Herunterladen</button>
+        </form>
+
+        <section id="jobs"></section>
+    </main>
+
+    <!-- Kompiliert aus typescript/src/youtube.ts -->
+    <script type="module" src="/js/youtube.js"></script>
+</body>
+</html>

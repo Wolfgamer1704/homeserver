@@ -52,3 +52,7 @@ Lokale Test-Datenbank (Docker Desktop): `db_lokal.bat`, danach `start.bat`.
 - Tests: `pip install -r requirements-dev.txt`, dann `python -m pytest` (braucht eine laufende Test-Datenbank wie in `db_lokal.bat`).
   `tests/e2e_messenger.mjs` prüft Verschlüsselung und Datei-Teilen gegen einen laufenden Server.
 
+## YouTube-Download
+- Seite `/youtube`, Dienst `downloader` in `compose.yaml`; lädt als MKV nach `/mnt/daten/filme` bzw. `serien`.
+- Braucht `SECRET_KEY` in der `.env` und die eingebundene Festplatte. Ohne Docker (start.bat) läuft der Dienst nicht.
+- Funktioniert YouTube nicht mehr: `docker compose build --no-cache downloader app`, dann `docker compose up -d`.

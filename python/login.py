@@ -78,6 +78,13 @@ def home():
         return flask.redirect("/")
     return flask.send_from_directory(HTML_DIR, "home.html")
 
+@app.get("/youtube")
+def youtube_site():
+    """Seite für YouTube-Downloads; die /api/youtube-Aufrufe beantwortet der Dienst "downloader"."""
+    if "username" not in flask.session:
+        return flask.redirect("/")
+    return flask.send_from_directory(HTML_DIR, "youtube.html")
+
 @app.get("/css/<path:filename>")
 def css_files(filename: str):
     """Liefert die CSS-Dateien aus html/css aus."""

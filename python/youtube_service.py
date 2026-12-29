@@ -111,12 +111,40 @@ def fetch(url: str, options: dict[str, Any], download: bool, cookies: bool) -> d
             raise
     # yt-dlp schreibt in die Cookie-Datei zurück, deshalb bekommt es eine eigene Kopie
     copy = Path.home() / f".cookies-{uuid.uuid4().hex}.txt"
+    original = None
     try:
         copy.touch(mode=0o600)
-        copy.write_bytes(COOKIES_FILE.read_bytes())
+        original = COOKIES_FILE.read_bytes()
+        copy.write_bytes(original)
         return run_ydl(url, {**options, "cookiefile": str(copy)}, download)
     finally:
+        if original is not None:
+            save_cookies(copy, original)
         copy.unlink(missing_ok=True)
+
+
+cookies_lock = threading.Lock()
+
+
+def save_cookies(updated: Path, original: bytes) -> None:
+    """Übernimmt von YouTube erneuerte Cookies in die Cookie-Datei.
+
+    Nicht, wenn die Anmeldung darin fehlt oder die Datei inzwischen geändert wurde
+    (neuer Export oder ein anderer Download war schneller).
+    """
+    try:
+        content = updated.read_bytes()
+        with cookies_lock:
+            if content == original or b"LOGIN_INFO" not in content or COOKIES_FILE.read_bytes() != original:
+                return
+            # Erst daneben schreiben, dann ersetzen: so bleibt nie eine halbe Datei zurück
+            new = COOKIES_FILE.with_name(COOKIES_FILE.name + ".neu")
+            new.touch(mode=0o600)
+            new.write_bytes(content)
+            new.replace(COOKIES_FILE)
+    except OSError as error:
+        # Der Download soll deshalb nicht fehlschlagen
+        print(f"Cookies konnten nicht gespeichert werden: {error}")
 
 
 def playlist_entries(url: str, cookies: bool = False) -> tuple[str, list[dict[str, str]]]:

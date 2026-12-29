@@ -196,3 +196,29 @@ def test_only_admins_download_with_cookies(media, monkeypatch, name, expected):
     body = {"url": LINK, "kind": "film", "name": "x", "cookies": True}
     assert "cookies" not in client.post("/api/youtube/download", json=body).get_json()
     assert queued[0].cookies is expected
+
+
+@pytest.mark.parametrize("new_content, replaced_meanwhile, expected", [
+    ("LOGIN_INFO renewed", False, "LOGIN_INFO renewed"),
+    ("logged out", False, "LOGIN_INFO old"),
+    ("LOGIN_INFO renewed", True, "LOGIN_INFO new export"),
+])
+def test_renewed_cookies_are_saved(work_dir, monkeypatch, new_content, replaced_meanwhile, expected):
+    cookie_file = work_dir / "cookies.txt"
+    cookie_file.write_text("LOGIN_INFO old")
+
+    def run(url, options, download):
+        if "cookiefile" not in options:
+            raise yt_dlp.utils.DownloadError(AGE_MESSAGE)
+        with open(options["cookiefile"], "w", encoding="utf-8") as file:
+            file.write(new_content)
+        if replaced_meanwhile:
+            cookie_file.write_text("LOGIN_INFO new export")
+        return {}
+
+    monkeypatch.setattr(service, "run_ydl", run)
+    monkeypatch.setattr(service, "COOKIES_FILE", cookie_file)
+    monkeypatch.setenv("HOME", str(work_dir))
+    service.fetch(LINK, {}, False, True)
+    assert cookie_file.read_text() == expected
+    assert [p.name for p in work_dir.iterdir()] == ["cookies.txt"]

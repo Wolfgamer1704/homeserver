@@ -64,7 +64,7 @@ services:
     volumes:
       - /mnt/daten:/media
       # cookies.txt für altersbeschränkte Videos (nur admin und Nico), liegt außerhalb des Repos
-      - /home/serveradmin/docker/youtube-cookies:/cookies:ro
+      - /home/serveradmin/docker/youtube-cookies:/cookies
 
   # Webserver für HTTPS, als einziger Dienst von außen erreichbar
   caddy:

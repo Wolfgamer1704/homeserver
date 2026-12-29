@@ -68,7 +68,21 @@
             <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v32M20 28l12 12 12-12M10 46v10h44V46"/></svg>
             <span>YouTube-Download</span>
         </a>
+        <a id="serviceDisks" class="service" data-service="disks" href="/disks" hidden>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="36" rx="4"/><path d="M8 38h48M44 44h4"/></svg>
+            <span>Festplatten</span>
+        </a>
+        <a id="serviceShutdown" class="service" data-service="shutdown" href="#" hidden>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v24M20 16a22 22 0 1 0 24 0"/></svg>
+            <span>Ausschalten</span>
+        </a>
+        <a id="serviceStartup" class="service" data-service="startup" href="#" hidden>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50 24a20 20 0 1 0 2 14M52 10v16H36"/></svg>
+            <span>Hochfahren</span>
+        </a>
     </nav>
+
+    <p id="systemMessage" role="status"></p>
 
     <!-- Kompiliert aus typescript/src/home.ts -->
 <script type="module" src="/js/home.js"></script>

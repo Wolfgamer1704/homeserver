@@ -1,6 +1,7 @@
 /** Home-Seite nach dem Login: Profil anzeigen und Passwort ändern. */
 import { getElement } from "./dom.js";
 import { setupPermissionMenu } from "./permissions.js";
+import { setupPowerButtons } from "./power.js";
 
 /** Antwort von /api/profile_settings. */
 interface ProfileSettings {
@@ -144,4 +145,5 @@ async function setupServiceLinks(): Promise<void> {
     if (data.admin) setupPermissionMenu(icons);
 }
 
+setupPowerButtons();
 setupServiceLinks();

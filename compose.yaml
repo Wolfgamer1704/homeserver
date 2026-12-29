@@ -41,6 +41,11 @@ services:
     volumes:
       # Chat-Ordner bleiben beim Neustart und beim Neubauen des Images erhalten
       - messenger:/data/messenger
+      # Socket des Hilfsdienstes für Festplatten und Ausschalten (agent/install.sh)
+      - /run/homeserver-agent:/run/homeserver-agent
+    # Gruppe, die den Socket benutzen darf
+    group_add:
+      - "970"
 
   # YouTube-Downloads nach /mnt/daten. Läuft als Benutzer 1000, dem die Festplatte gehört.
   downloader:

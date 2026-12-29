@@ -16,6 +16,7 @@ from python.home import home_routes
 from python.links import links_routes
 from python.messenger import messenger_routes
 from python.permissions import denied, permission_routes
+from python.system_control import system_routes
 from python import config
 
 
@@ -37,6 +38,7 @@ app.register_blueprint(home_routes)
 app.register_blueprint(messenger_routes)
 app.register_blueprint(links_routes)
 app.register_blueprint(permission_routes)
+app.register_blueprint(system_routes)
 
 @app.post("/api/login")
 def login():

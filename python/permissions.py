@@ -11,7 +11,7 @@ import psycopg
 from python import config, util
 from python.session import current_username, login_required
 
-SERVICES = ("filebrowser", "messenger", "jellyfin", "youtube", "makemkv")
+SERVICES = ("filebrowser", "messenger", "jellyfin", "youtube", "makemkv", "disks", "shutdown", "startup")
 # What a user may use as long as nobody changed it
 DEFAULT_ALLOWED = frozenset({"filebrowser", "jellyfin"})
 

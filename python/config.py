@@ -21,6 +21,9 @@ FILEBROWSER_URL = os.environ.get("FILEBROWSER_URL", "")
 JELLYFIN_URL = os.environ.get("JELLYFIN_URL", "")
 MAKEMKV_URL = os.environ.get("MAKEMKV_URL", "")
 
+# Unix socket of the helper on the server (agent/homeserver_agent.py)
+AGENT_SOCKET = os.environ.get("AGENT_SOCKET", "/run/homeserver-agent/agent.sock")
+
 # Profile names that may use everything and change the rights (comma separated, case sensitive)
 ADMIN_USERS = {name.strip() for name in (os.environ.get("ADMIN_USERS") or "admin,Nico").split(",")}
 

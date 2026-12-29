@@ -1,0 +1,6 @@
+/* Seite html/disks.html */
+body { font-family: sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.disk { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        border: 1px solid #ccc; border-radius: 0.5rem; padding: 0.75rem; margin: 0.5rem 0; }
+button { padding: 0.4rem 0.8rem; cursor: pointer; }

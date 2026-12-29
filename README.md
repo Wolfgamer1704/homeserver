@@ -68,3 +68,8 @@ Lokale Test-Datenbank (Docker Desktop): `db_lokal.bat`, danach `start.bat`.
 - Admins laden die Datei auf der Seite `/youtube` über „cookies.txt hochladen“ hoch.
 - Von YouTube erneuerte Cookies schreibt der Dienst in die Datei zurück, der Ordner muss dem Benutzer 1000 gehören.
 - Ein abgelaufenes Cookie ersetzt du durch einen neuen Export, ein Neustart ist nicht nötig.
+
+## Festplatten, Ausschalten, Hochfahren
+- Braucht den Hilfsdienst auf dem Server: `sudo bash agent/install.sh`. Nach Änderungen an `agent/` erneut ausführen.
+- Rechte wie bei den anderen Icons per Rechtsklick; Standard: nur `ADMIN_USERS`.
+- Festplatten ohne Eintrag in `/etc/fstab` werden unter `/mnt/<Name>` eingebunden. Die Systemplatte wird nie angezeigt.

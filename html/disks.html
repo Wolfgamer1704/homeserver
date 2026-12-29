@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Festplatten einbinden und auswerfen -->
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festplatten</title>
+    <link rel="stylesheet" href="/css/disks.css">
+</head>
+<body>
+    <header>
+        <a href="/home">&larr; Home</a>
+        <strong>Festplatten</strong>
+        <button id="reload">Neu suchen</button>
+    </header>
+
+    <main>
+        <p id="message" role="status"></p>
+        <div id="disks"></div>
+    </main>
+
+    <!-- Kompiliert aus typescript/src/disks.ts -->
+    <script type="module" src="/js/disks.js"></script>
+</body>
+</html>

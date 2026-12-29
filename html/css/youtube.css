@@ -12,3 +12,5 @@ button { padding: 0.4rem 0.8rem; cursor: pointer; }
 .job { border: 1px solid #ccc; border-radius: 0.5rem; padding: 0.75rem; margin: 0.75rem 0; }
 .job progress { width: 100%; }
 [hidden] { display: none !important; }
+#cookieSection { margin-bottom: 1rem; }
+#cookieStatus { margin-left: 0.5rem; }

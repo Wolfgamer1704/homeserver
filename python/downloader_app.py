@@ -10,7 +10,7 @@ import flask
 import yt_dlp
 
 from python import youtube_service as service
-from python.permissions import denied, is_admin
+from python.permissions import admin_required, denied, is_admin
 from python.session import current_username, login_required
 
 app = flask.Flask(__name__)
@@ -53,6 +53,20 @@ def health():
 @login_required
 def series():
     return flask.jsonify(series=service.list_series())
+
+
+# Cookie-Datei des YouTube-Kontos: nur Admins. Der Inhalt wird nie wieder ausgeliefert.
+@app.get("/api/youtube/cookies")
+@admin_required
+def cookie_status():
+    return flask.jsonify(saved_at=service.cookies_saved_at())
+
+
+@app.post("/api/youtube/cookies")
+@admin_required
+def upload_cookies():
+    service.install_cookies(body().get("content"))
+    return flask.jsonify(saved_at=service.cookies_saved_at())
 
 
 @app.post("/api/youtube/info")

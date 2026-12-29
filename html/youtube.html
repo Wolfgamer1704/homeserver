@@ -16,6 +16,13 @@
     <main>
         <p id="message" role="alert" hidden></p>
 
+        <!-- Nur für admin und Nico, youtube.ts blendet den Bereich ein -->
+        <section id="cookieSection" hidden>
+            <button type="button" id="cookieButton">cookies.txt hochladen</button>
+            <input type="file" id="cookieFile" accept=".txt" hidden>
+            <span id="cookieStatus" role="status"></span>
+        </section>
+
         <form id="linkForm">
             <label>YouTube-Link <input type="url" id="url" required></label>
             <label class="inline"><input type="checkbox" id="playlist"> Ganze Playlist laden</label>

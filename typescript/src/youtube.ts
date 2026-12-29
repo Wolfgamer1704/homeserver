@@ -218,3 +218,40 @@ async function refreshJobs(): Promise<void> {
 }
 
 refreshJobs();
+
+const cookieFile = getElement<HTMLInputElement>("cookieFile");
+
+function showCookieStatus(savedAt: number | null): void {
+    getElement("cookieStatus").textContent = savedAt === null
+        ? "Keine Cookies eingerichtet"
+        : `Cookies vom ${new Date(savedAt * 1000).toLocaleString("de-DE")}`;
+}
+
+/** Only admins get an answer, everybody else keeps the section hidden. */
+async function setupCookieUpload(): Promise<void> {
+    const response = await fetch("/api/youtube/cookies");
+    if (!response.ok) return;
+    showCookieStatus(((await response.json()) as { saved_at: number | null }).saved_at);
+    getElement("cookieSection").hidden = false;
+}
+
+getElement("cookieButton").addEventListener("click", () => cookieFile.click());
+cookieFile.addEventListener("change", async () => {
+    const file = cookieFile.files?.[0];
+    if (!file) return;
+    showMessage("");
+    try {
+        // A cookie file is a few KB, the server refuses requests above 64 KB
+        if (file.size > 50_000) throw new Error("Die Datei ist zu groß für eine cookies.txt.");
+        const data = await api<{ saved_at: number }>("cookies", { content: await file.text() });
+        showCookieStatus(data.saved_at);
+        alert("Cookies eingerichtet. Lösche die Datei jetzt von deinem Gerät.");
+    } catch (error) {
+        showMessage((error as Error).message);
+    } finally {
+        // So the same file can be chosen again
+        cookieFile.value = "";
+    }
+});
+
+setupCookieUpload();

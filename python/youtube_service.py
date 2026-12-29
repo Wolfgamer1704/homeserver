@@ -137,14 +137,47 @@ def save_cookies(updated: Path, original: bytes) -> None:
         with cookies_lock:
             if content == original or b"LOGIN_INFO" not in content or COOKIES_FILE.read_bytes() != original:
                 return
-            # Erst daneben schreiben, dann ersetzen: so bleibt nie eine halbe Datei zurück
-            new = COOKIES_FILE.with_name(COOKIES_FILE.name + ".neu")
-            new.touch(mode=0o600)
-            new.write_bytes(content)
-            new.replace(COOKIES_FILE)
+            write_cookie_file(content)
     except OSError as error:
         # Der Download soll deshalb nicht fehlschlagen
         print(f"Cookies konnten nicht gespeichert werden: {error}")
+
+
+def write_cookie_file(content: bytes) -> None:
+    """Erst daneben schreiben, dann ersetzen: so bleibt nie eine halbe Datei zurück."""
+    new = COOKIES_FILE.with_name(COOKIES_FILE.name + ".neu")
+    new.touch(mode=0o600)
+    new.write_bytes(content)
+    new.replace(COOKIES_FILE)
+
+
+def youtube_lines(text: str) -> list[str]:
+    """Die Cookie-Zeilen von youtube.com aus einer Datei im Netscape-Format."""
+    lines = []
+    for line in text.splitlines():
+        fields = line.split("\t")
+        domain = fields[0].removeprefix("#HttpOnly_").lstrip(".")
+        if len(fields) == 7 and (domain == "youtube.com" or domain.endswith(".youtube.com")):
+            lines.append(line)
+    return lines
+
+
+def install_cookies(text: Any) -> None:
+    """Prüft eine hochgeladene cookies.txt und richtet sie ein. Cookies anderer Seiten werden verworfen."""
+    lines = youtube_lines(text) if isinstance(text, str) else []
+    if not any(line.split("\t")[5] == "LOGIN_INFO" for line in lines):
+        raise DownloadError("Das ist keine cookies.txt (Netscape-Format) mit einer YouTube-Anmeldung.")
+    content = "\n".join(["# Netscape HTTP Cookie File", *lines, ""]).encode()
+    try:
+        with cookies_lock:
+            write_cookie_file(content)
+    except OSError:
+        raise DownloadError("Die Datei konnte nicht gespeichert werden. Gehört der Cookie-Ordner dem Benutzer 1000?")
+
+
+def cookies_saved_at() -> int | None:
+    """Zeitpunkt der letzten Änderung (Unix-Zeit), None ohne Cookie-Datei."""
+    return int(COOKIES_FILE.stat().st_mtime) if COOKIES_FILE.is_file() else None
 
 
 def playlist_entries(url: str, cookies: bool = False) -> tuple[str, list[dict[str, str]]]:

@@ -222,3 +222,48 @@ def test_renewed_cookies_are_saved(work_dir, monkeypatch, new_content, replaced_
     service.fetch(LINK, {}, False, True)
     assert cookie_file.read_text() == expected
     assert [p.name for p in work_dir.iterdir()] == ["cookies.txt"]
+
+
+GOOD_COOKIES = "\n".join([
+    "# Netscape HTTP Cookie File",
+    ".youtube.com\tTRUE\t/\tTRUE\t0\tLOGIN_INFO\tdummy",
+    "#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t0\tSID\tdummy",
+    ".example.com\tTRUE\t/\tTRUE\t0\tother\tdummy",
+])
+
+
+def logged_in(name, monkeypatch):
+    monkeypatch.setattr(permissions, "allowed_services", lambda user: {"youtube"})
+    client = downloader_app.app.test_client()
+    with client.session_transaction() as session:
+        session["username"] = name
+    return client
+
+
+def test_admin_uploads_cookies(work_dir, monkeypatch):
+    monkeypatch.setattr(service, "COOKIES_FILE", work_dir / "cookies.txt")
+    client = logged_in("Nico", monkeypatch)
+    assert client.get("/api/youtube/cookies").get_json() == {"saved_at": None}
+    response = client.post("/api/youtube/cookies", json={"content": GOOD_COOKIES})
+    assert response.status_code == 200 and response.get_json()["saved_at"]
+    saved = (work_dir / "cookies.txt").read_text()
+    assert "LOGIN_INFO" in saved and "#HttpOnly_.youtube.com" in saved and "example.com" not in saved
+    assert [p.name for p in work_dir.iterdir()] == ["cookies.txt"]
+
+
+@pytest.mark.parametrize("content", ["hello", "", None, GOOD_COOKIES.replace("LOGIN_INFO", "X"),
+                                     GOOD_COOKIES.replace(".youtube.com", ".evilyoutube.com")])
+def test_wrong_file_keeps_the_old_cookies(work_dir, monkeypatch, content):
+    monkeypatch.setattr(service, "COOKIES_FILE", work_dir / "cookies.txt")
+    (work_dir / "cookies.txt").write_text("old")
+    response = logged_in("admin", monkeypatch).post("/api/youtube/cookies", json={"content": content})
+    assert response.status_code == 400
+    assert (work_dir / "cookies.txt").read_text() == "old"
+
+
+def test_others_cannot_touch_the_cookies(work_dir, monkeypatch):
+    monkeypatch.setattr(service, "COOKIES_FILE", work_dir / "cookies.txt")
+    client = logged_in("anna", monkeypatch)
+    assert client.get("/api/youtube/cookies").status_code == 403
+    assert client.post("/api/youtube/cookies", json={"content": GOOD_COOKIES}).status_code == 403
+    assert not (work_dir / "cookies.txt").exists()
